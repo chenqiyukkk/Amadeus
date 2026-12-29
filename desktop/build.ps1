@@ -1,4 +1,7 @@
-param([switch]$PrepareUpdate, [switch]$CheckStage, [switch]$OnLaunch, [switch]$CheckExperience, [switch]$CompileOnly, [switch]$CheckDock, [switch]$CheckSystemDock)
+param([switch]$PrepareUpdate, [switch]$CheckStage, [switch]$OnLaunch, [switch]$CheckExperience, [switch]$CompileOnly, [switch]$CheckDock, [switch]$CheckSystemDock, [switch]$PortableStage)
+if ($PortableStage -and (-not $CompileOnly -or $PrepareUpdate -or $OnLaunch -or $CheckStage -or $CheckExperience -or $CheckDock -or $CheckSystemDock)) {
+    throw 'PortableStage requires a separate, compile-only build tree.'
+}
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 if ($OnLaunch) {
@@ -73,16 +76,29 @@ try {
         ForEach-Object { Join-Path $actions "$_.cs" }
     $common = @('/nologo','/platform:x64','/optimize+','/codepage:65001','/langversion:5',
         '/r:System.Drawing.dll','/r:System.Web.Extensions.dll')
+    if ($PortableStage) { $common += '/define:AMADEUS_PORTABLE' }
     & $compiler @common /target:library "/out:$stage\Amadeus.Actions.dll" /r:System.Management.dll /r:System.Runtime.dll /r:System.Security.dll "/r:$metadata\Windows.Foundation.winmd" "/r:$metadata\Windows.Media.winmd" $libSources
     if ($LASTEXITCODE -ne 0) { throw 'Local actions compilation failed.' }
     $sources = Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.cs' -File | ForEach-Object FullName
     $sources += (Get-Item -LiteralPath '..\desktop-orbit\native\OrbitCatalog.cs').FullName
     $sources += (Get-Item -LiteralPath '..\desktop-orbit\native\OrbitHost.cs').FullName
     $sources += (Get-Item -LiteralPath '..\desktop-orbit\native\OrbitPicker.cs').FullName
+    if ($PortableStage) {
+        $sources = @($sources | Where-Object { [IO.Path]::GetFileName($_) -cne 'GsvPipe.cs' })
+        $sources += (Get-Item -LiteralPath '..\distribution\PortableSpeech.cs').FullName
+        $common += @('/r:System.Runtime.dll','/r:System.Runtime.WindowsRuntime.dll',
+            "/r:$metadata\Windows.Foundation.winmd","/r:$metadata\Windows.Media.winmd","/r:$metadata\Windows.Storage.winmd")
+    }
     & $compiler @common /target:winexe /win32manifest:app.manifest "/out:$stage\Amadeus.Desktop.exe" /r:Accessibility.dll /r:System.Windows.Forms.dll /r:System.Net.Http.dll "/r:LocalActions=$stage\Amadeus.Actions.dll" "/r:$stage\Microsoft.Web.WebView2.Core.dll" "/r:$stage\Microsoft.Web.WebView2.WinForms.dll" $sources
     if ($LASTEXITCODE -ne 0) { throw 'Desktop compilation failed.' }
     $pair = (Get-AmadeusFileDigest (Join-Path $stage 'Amadeus.Desktop.exe')) + "`n" + (Get-AmadeusFileDigest (Join-Path $stage 'Amadeus.Actions.dll'))
     [IO.File]::WriteAllText((Join-Path $stage 'Amadeus.build'), $pair, [Text.Encoding]::ASCII)
+    if ($PortableStage) {
+        $export = New-Item -ItemType Directory -Path (Join-Path $cache.FullName 'portable-bin')
+        foreach ($name in $artifacts) {
+            [IO.File]::Copy((Join-Path $stage $name), (Join-Path $export.FullName $name))
+        }
+    }
     if ($CompileOnly) { Write-Output 'Host compiled in isolation.'; return }
 
     if ($CheckDock) {

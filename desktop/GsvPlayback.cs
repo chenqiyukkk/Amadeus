@@ -92,7 +92,11 @@ namespace Amadeus
                         using(pending.Token.Register(next.Stop)) await next.Start();
                         if (!OwnsGsv(id,key,pending) || output!=next) throw new OperationCanceledException();
                         if(mini)lastVoiceStatus="上次播放 · MiniMax 普通话 · 24 kHz";
+#if AMADEUS_PORTABLE
+                        else VoiceSubmitted(!clip.SystemVoice,locale,clip.Rate);
+#else
                         else VoiceSubmitted(true,locale,clip.Rate);
+#endif
                         audioSource=clip;
                         voiceGeneration=id;
                         activeVoiceId=key;

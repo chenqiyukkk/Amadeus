@@ -40,6 +40,9 @@
 !/conversation/requirements.txt
 !/conversation/voice_manifest.example.json
 !/launcher-v1/gate/approved-runtime.json
+!/distribution/assets.json
+!/distribution/Recognize.cpp
+!/distribution/CMakeLists.txt
 
 # Workspaces, licensed content, recordings and review exports
 /art-review/

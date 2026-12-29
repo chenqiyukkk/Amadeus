@@ -197,6 +197,7 @@ namespace Amadeus.Entry
         {
             const string venv = @".venv\Scripts\python.exe";
             if (Exists(venv)) return At(venv);
+#if !AMADEUS_PORTABLE
             if (Exists("python.exe") || Exists(Bin + @"\python.exe")) throw UnsafePath();
             foreach (string baseDir in new[] {
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Python"),
@@ -216,6 +217,7 @@ namespace Amadeus.Entry
                 string path = Path.Combine(dir, "python.exe");
                 if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) == 0) return path;
             }
+#endif
             return null;
         }
 
@@ -260,6 +262,9 @@ namespace Amadeus.Entry
                 CheckInputs();
             } else VerifyBin(Bin, false);
             ServiceCheck();
+#if AMADEUS_PORTABLE
+            if (!String.IsNullOrEmpty(Warning)) throw new Problem(4, "内置对话组件不完整，请重新解压便携包。" + Warning);
+#endif
         }
     }
 }

@@ -62,7 +62,11 @@ namespace Amadeus.Entry
         {
             if (args.Length!=1) return null;
             switch(args[0]) {
+#if AMADEUS_PORTABLE
+                case "--verify-experience": return "--local --desktop --verify --experience --ensemble-experience";
+#else
                 case "--verify-experience": return "--local --desktop --verify --experience";
+#endif
                 case "--record-experience": return "--local --desktop --verify --experience --record";
                 case "--verify-native": return "--local --desktop --verify-native";
                 default: return null;
@@ -77,6 +81,11 @@ namespace Amadeus.Entry
             // Evidence for the film and the mount must refer to the pinned
             // daily binary. Only the pre-install experience compiles in isolation.
             bool installedEvidence=native || args[0]=="--record-experience";
+            bool useBin=installedEvidence;
+#if AMADEUS_PORTABLE
+            // Off-screen diagnostics run against the same pinned pair as a regular launch.
+            useBin=true;
+#endif
             try {
                 using(Locks.Take(Locks.Launcher)) {
                     if(installedEvidence?Locks.Busy():Locks.Exists(Locks.Check))throw Problem.Busy();
@@ -85,19 +94,22 @@ namespace Amadeus.Entry
                         // Inspect rejects an unfinished journal before a new stage exists.
                         // No Recover, Update, Install, StartDesktop or Commit on diagnostics.
                         app.Inspect();
+#if AMADEUS_PORTABLE
+                        if(!String.IsNullOrEmpty(app.Warning))return 11;
+#endif
                         if(native && (SystemInformation.TerminalServerSession || Screen.AllScreens.Length!=1))return 4;
-                        if(installedEvidence && (app.UpdateNeeded || app.Exists(Pending)))return 10;
-                        if(!installedEvidence) {
+                        if(useBin && (app.UpdateNeeded || app.Exists(Pending)))return 10;
+                        if(!useBin) {
                             app.CheckInputs();
                             app.Build((progress,text)=>{});
                         }
-                        string dir=installedEvidence?Bin:app.output;
+                        string dir=useBin?Bin:app.output;
                         string path=app.At(dir+"\\"+Host);
                         string actions=app.At(dir+"\\"+Actions);
                         using(File.OpenRead(path))
                         using(File.OpenRead(actions)) {
                             string hash=app.VerifyBin(dir,false);
-                            if(installedEvidence && (app.Exists(Pending) || hash!=app.release[0] || Digest(actions)!=app.release[1]))return 10;
+                            if(useBin && (app.Exists(Pending) || hash!=app.release[0] || Digest(actions)!=app.release[1]))return 10;
                             if(app.Unfinished()!=null)return 6;
                             if(installedEvidence?Locks.Busy():Locks.Exists(Locks.Check))throw Problem.Busy();
                             // The installed host independently rechecks PanelIdentity, Shell.TestSafe,

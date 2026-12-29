@@ -126,6 +126,9 @@ namespace Amadeus
 
         static string Interpreter(string project) {
             if(File.Exists(project))return project;
+#if AMADEUS_PORTABLE
+            throw new System.ComponentModel.Win32Exception(2);
+#else
             if(Program.Native) {
                 // Resolve only explicit local interpreter installations for the
                 // credential-capable worker, never a binary from the launch cwd.
@@ -148,6 +151,7 @@ namespace Amadeus
                 throw new System.ComponentModel.Win32Exception(2);
             }
             return "python.exe";
+#endif
         }
 
         internal LocalService(int port, string database, bool reviewOnly = false,bool privateFixture=false)

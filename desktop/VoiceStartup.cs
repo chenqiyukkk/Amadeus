@@ -30,7 +30,11 @@ namespace Amadeus
                 string file=VoiceChoicePath();
                 // Before this preference existed, an explicit MiniMax grant
                 // selected that voice. Keep that behaviour for existing grants.
+#if AMADEUS_PORTABLE
+                if(!File.Exists(file)) {SelectVoice("ja-JP",true,remember:false);return;}
+#else
                 if(!File.Exists(file)) {followSpeechGrant=true;return;}
+#endif
                 if(new FileInfo(file).Length>16)return;
                 string choice=File.ReadAllText(file);
                 followSpeechGrant=choice=="authorized";
@@ -105,11 +109,13 @@ namespace Amadeus
         }
         void WarmLocalVoice()
         {
+#if !AMADEUS_PORTABLE
             // Start only after private service startup and desktop transitions
             // finish. Warm sends the local worker a readiness probe, never text.
             if(!RememberVoice || closed || manual || switching || !useGsv || useMiniVoice ||
                 !soundEnabled || !service || !LocalAlive || !LocalVoiceActive)return;
             gsv.Warm(true,voiceLocale=="zh-CN");
+#endif
         }
     }
 }

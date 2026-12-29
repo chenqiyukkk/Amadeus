@@ -850,7 +850,11 @@ namespace Amadeus
                     Line(g,"全身大小",419,233,295,24,14,true);
                     Line(g,"回复语音",246,302,111,26,15,true);
                     Line(g,Voice=="Windows"?"Windows 测试音仅本次生效":"自动保存选项，下次启动时恢复",364,302,362,26,12,false,soft,TextFormatFlags.Right);
+#if AMADEUS_PORTABLE
+                    if(!MiniSpeechAllowed)Line(g,"内置中日录音。新句使用 Windows 语音，缺少相应语音时仅显示字幕。",246,374,480,27,13,false,soft);
+#else
                     if(!MiniSpeechAllowed)Line(g,"日语和普通话在本机播放，模型加载期间可播放固定台词。",246,374,480,27,13,false,soft);
+#endif
                     Line(g,"音量",246,418,48,27,14,true);
                     Line(g,"闲时语音",589,418,80,27,14,true);
                     hint=MiniSpeechAllowed?"MiniMax 按字符计费。选择本机语音并开启闲时互动后，闲时语音生效。":

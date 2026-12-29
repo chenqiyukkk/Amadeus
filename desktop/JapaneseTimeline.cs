@@ -36,7 +36,11 @@ namespace Amadeus
         static string VoiceLabel(bool enabled,bool role,string locale)
         {
             if (!enabled) return "静音";
+#if AMADEUS_PORTABLE
+            return (role ? "红莉栖（A）" : "Windows 语音")+
+#else
             return (role ? "红莉栖（A）" : "Windows 测试音")+
+#endif
                    (locale=="ja-JP" ? " · 日语" : " · 普通话");
         }
 

@@ -4,7 +4,8 @@
 # -Install publishes only the launcher. For a changed host, separately run
 # desktop/build.ps1 -PrepareUpdate before the next cold launch.
 [CmdletBinding()]
-param([switch]$Install)
+param([switch]$Install, [switch]$Portable)
+if ($Install -and $Portable) { throw 'Do not install a portable launcher in a source tree.' }
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -45,8 +46,11 @@ function Get-ProductRelease {
                 throw "Unexpected host assembly: $name"
             }
             (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-        } else { 'absent' }
+        } elseif ($Portable) { throw "Missing portable assembly: $name" }
+        else { 'absent' }
     }
+    # Exactly two hashes. No source-tree rebuilds in a binary distribution.
+    if ($Portable) { return }
     $names = Get-ChildItem -LiteralPath $desktop -File -Filter '*.cs' -Force | Sort-Object Name | ForEach-Object {
         if ($_.Name -cnotmatch '^[A-Za-z][A-Za-z0-9_.]*\.cs$' -or ($_.Attributes -band [IO.FileAttributes]::Hidden)) {
             throw 'Desktop source name or attributes incompatible with the two builders.'
@@ -103,6 +107,7 @@ try {
         "/win32icon:$icon","/win32manifest:$app","/resource:$resource,Release.txt","/out:$exe")
     $compilerInputs = [string[]]$sources.Clone()
     $compilerInputs[0] = Write-AmadeusLauncherSource -Source $sources[0] -StagingDirectory $work
+    if ($Portable) { $flags += '/define:AMADEUS_PORTABLE' }
     & $csc @flags $compilerInputs
     if ($LASTEXITCODE -ne 0 -or [Reflection.AssemblyName]::GetAssemblyName($exe).Name -cne 'Amadeus') {
         throw 'Launcher compilation failed.'

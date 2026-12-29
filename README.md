@@ -1,10 +1,27 @@
 # Amadeus
 
-Windows 互动桌面助手 · **20261229.12** · 私有源码仓库
+Windows 互动桌面助手 · 牧濑红莉栖 · **20261229.12**
 
-在桌面上点击人物即可对话。输入「转一圈」可以查看完整转身，输入「先向左走，再挥手，最后点头」可以连续执行动作。从资源管理器拖入本地程序、快捷方式或文件后，松手显示操作菜单，点击取消可保留原件。
+[下载 Windows x64 完整便携包](https://github.com/chenqiyukkk/Amadeus/releases/latest/download/Amadeus-20261229.12-Windows-x64.zip)　·　[发行说明与 SHA-256](https://github.com/chenqiyukkk/Amadeus/releases/latest)　·　[使用指南](distribution/Quickstart.md)
 
-这个仓库用于维护和编译源码。完整桌面运行还需要本机授权的角色素材、动画包和语音资源。仓库中没有安装程序、模型权重、聊天记录、个人记忆或账号配置。
+## 第一次使用
+
+1. 在 **Releases** 下载文件名含 **Windows-x64** 的 ZIP。GitHub 生成的 **Source code** 和绿色 **Code → Download ZIP** 只含源码。
+2. 将整个 ZIP 解压到本地可写目录，例如 `D:\Apps`。保留子目录，双击最外层的 **Amadeus.exe**。使用普通用户权限。
+3. 如果人物没有出现，右键任务栏右下角的 Amadeus 托盘图标，选「选择壁纸屏幕 / 重试」。
+4. 点击人物或按 **Alt+Shift+A**，输入「你好」「转一圈」或「先向左走，再挥手，最后点头」。拖入本地程序、快捷方式或文件后松开，出现操作菜单时可先试「取消」。
+
+适用于 Windows 10/11 x64，需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。包内已有 Python、人物、动画、录音和离线听写组件。无需编译、安装 Blender 或填写密钥就能体验基础互动。
+
+| 功能 | 便携版 |
+| --- | --- |
+| 人物 | 两套服装，49 个原地动作，含转身、步行、闲时及拖放在内共 138 个片段。保留 768 PPU 档全部 8,540 帧和二维备用立绘 |
+| 朗读 | 内置 237 组中日双语台词，共 474 段角色录音。默认日语，可切换普通话或静音。动态新句使用已安装的 Windows 对应语言女声，缺少时仅显示字幕 |
+| 语音输入 | 手动点击录入 5 秒，本机识别为中日文草稿。人名和专有名词可能识别不准，发送前请核对 |
+| 对话 | 默认离线，支持固定回复与动作指令。自由问答可在「Amadeus 设置 → AI 模型」接入自己的本地服务或云端模型 |
+| 隐私 | 不随包提供账号、密钥、个人偏好、记忆或聊天记录。云模型需另行启用，可能传输对话并产生费用 |
+
+请分享发布页或原始压缩包。使用后的目录可能含个人数据，同一 Windows 账户下的多份程序还可能共用模型配置和聊天历史。
 
 ## 在 Windows 上验证
 
@@ -37,11 +54,9 @@ pwsh -NoProfile -File .\tools\Verify-Source.ps1 -Compile
 
 第 12 版的两套服装共用 49 个原地动作。离线制作流程为每套服装、每档精度生成 69 个片段，两套服装和两档精度合计 17,080 帧。桌面按需读取透明帧，口型随播放时间更新。
 
-## 完整运行环境
+## 运行版与开发工程
 
-- [本机使用说明](LOCAL_GUIDE.md) 和 [动作制作记录](avatar/offline-stage/production/atelier12/README-12.md) 描述完整安装目录。其中的演示、音频、截图和部分本地链接只在原工程中可用。
-- 私有画稿、模型、烘焙动画、影视参考、配音和历史打包文件留在本机。仓库保留动作定义、着色器、制作脚本及资源校验信息。缺少配套素材时，源码编译通过也无法完整启动人物。
-- [语音说明](conversation/GSV_DESKTOP.md) 描述本地模型和缓存。模型服务的密钥、授权、实际对话和个人偏好由各自的运行环境管理。
-- `desktop/.local`、`desktop/.cache`、`conversation/voice_data`、`conversation/.voice_cache`、`memory/local`、浏览器配置和打包输出均不入库。提交前检查 `git diff --cached --stat`，避免将本地资源加入历史。
-
-仓库未附予第三方人物、图像、声音或模型的再分发授权。
+- [便携版构建与验收](distribution/README.md) 说明如何从匹配的素材构建，以及如何在新目录检查 ZIP。发布用的授权素材只随 Release 提供，Git 历史仅保留程序源码、索引和校验值。
+- [完整工程说明](LOCAL_GUIDE.md) 和 [动作制作记录](avatar/offline-stage/production/atelier12/README-12.md) 面向开发者，部分演示和本地链接需要原工程。公开包省去了另一档重复动画、制作工程、影视参考、训练集和角色合成模型。
+- [本机音色开发说明](conversation/GSV_DESKTOP.md) 记录完整工程的语音开发环境。便携版固定角色台词可独立播放，听写使用小型 CPU 识别模型。
+- [第三方组件与素材说明](distribution/ThirdParty.md) 列出了运行依赖和许可位置。项目为非官方应用，角色及录音随获授权的发行包提供，请尊重各自权利人的使用范围。

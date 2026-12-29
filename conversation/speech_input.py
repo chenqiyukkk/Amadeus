@@ -50,6 +50,11 @@ def _runtime_found():
                for name in ("numpy", "torch", "transformers", "safetensors"))
 
 
+def manual_ready():
+    return bool(_snapshot() and _runtime_found() and
+                all(importlib.util.find_spec(name) for name in ("tokenizers", "huggingface_hub")))
+
+
 def _validate_pcm(pcm, language):
     if language not in ("zh", "ja"):
         raise SpeechError("invalid_language")

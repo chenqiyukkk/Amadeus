@@ -99,8 +99,7 @@ def run_pipe(read, send):
     line = read()
     if not line.startswith("check ") or not join_job(line[6:]):
         raise speech.SpeechError("isolation_failed")
-    if (sys.version_info < (3, 11) or not speech._snapshot() or not speech._runtime_found() or
-            not all(importlib.util.find_spec(name) for name in ("tokenizers", "huggingface_hub"))):
+    if sys.version_info < (3, 11) or not speech.manual_ready():
         raise speech.SpeechError("missing_local_components")
     send("ready")
     # Gate 2: host has rechecked the original foreground click and focus.

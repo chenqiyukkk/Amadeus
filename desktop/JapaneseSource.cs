@@ -13,7 +13,7 @@ namespace Amadeus
 {
     // Only a trusted, final voice line enters the pipe. The field name selects
     // one language. Never pass raw user input or an entire reply object.
-    internal sealed class JapaneseSource
+    internal sealed partial class JapaneseSource
     {
         readonly byte[] pcm;
         internal byte[] Pcm { get { return (byte[])pcm.Clone(); } }
@@ -97,6 +97,10 @@ namespace Amadeus
         internal static async Task<JapaneseSource> Synthesize(string line, string locale, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
+#if AMADEUS_PORTABLE
+            Request(line, locale);
+            return await WindowsVoice(line, locale, token).ConfigureAwait(false);
+#else
             byte[] request = Request(line, locale);
             using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(token))
             {
@@ -115,6 +119,7 @@ namespace Amadeus
                     throw;
                 }
             }
+#endif
         }
 
         // Python's wave writer produces one canonical PCM fmt + data pair.
