@@ -1,0 +1,68 @@
+const assert=require('node:assert/strict'), path=require('node:path'), fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const home=process.env.USERPROFILE;
+const dep=process.env.PLAYWRIGHT_CORE||path.join(home,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core');
+const {chromium}=require(dep);
+const chrome=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>fs.existsSync(p));
+const target=process.argv[2]||path.resolve(__dirname,'..','index.html');
+const out=path.resolve(process.argv[3]||'proof');
+fs.mkdirSync(out,{recursive:true});
+const url=pathToFileURL(target).href;
+const fps=[];
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:chrome,args:['--mute-audio']});
+ try {
+ const p=await browser.newPage({viewport:{width:1440,height:880},offline:true,serviceWorkers:'block'});
+ const errors=[];
+ p.on('pageerror',e=>errors.push('error '+e.message));
+ p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ p.on('requestfailed',r=>{if(!/ERR_ABORTED/.test(r.failure()?.errorText))errors.push(r.url()+' '+r.failure()?.errorText)});
+ const screenshot=async name=>p.screenshot({path:path.join(out,name+'.png')});
+ const ready=()=>p.waitForFunction(()=>document.querySelector('canvas')?.dataset.frame==='24');
+ const action=a=>p.waitForFunction(k=>document.querySelector('canvas').dataset.action===k,a);
+ p.setDefaultTimeout(11000);
+ await p.goto(url);await ready();
+ await screenshot('01-portrait');
+ await p.click('#compare');await screenshot('02-reference');await p.click('#compare');
+ await p.click('#say');
+ await p.waitForFunction(()=>+document.querySelector('canvas').dataset.mouth>0);
+ await screenshot('03-speech');
+ await p.click('[data-locale="zh-CN"]');await p.reload();await ready();
+ assert.equal(await p.getAttribute('[data-locale="zh-CN"]','aria-pressed'),'true');
+ await p.click('#say');await p.waitForFunction(()=>+document.querySelector('canvas').dataset.mouth>0);
+ await p.click('[data-locale="silent"]');await p.reload();await ready();
+ assert.equal(await p.getAttribute('[data-locale="silent"]','aria-pressed'),'true');
+ await p.click('#blink');await p.waitForFunction(()=>document.querySelector('canvas').dataset.blink==='1');
+ for(let i of [0,12,16,24,36,48]){
+  await p.evaluate(v=>{const r=document.querySelector('#yaw');r.value=v-24;r.dispatchEvent(new Event('input'))},i);
+  await p.waitForFunction(v=>+document.querySelector('canvas').dataset.frame===v,i);
+  if(i===12||i===48)await screenshot('angle-'+i);
+ }
+ await p.click('#reset');await ready();
+ await p.click('[data-locale="ja-JP"]');await p.reload();await ready();
+ assert.equal(await p.getAttribute('[data-locale="ja-JP"]','aria-pressed'),'true');
+ await p.click('#full');await action('idle');await screenshot('04-body');
+ await p.click('#fullSay');await p.waitForFunction(()=>+document.querySelector('canvas').dataset.mouth>0);
+ await p.click('#fullSay');
+ await p.click('[data-move="-1"]');await action('walkLeft');await screenshot('05-walk');
+ await p.click('[data-move="1"]');await action('walkRight');await action('idle');
+ assert(Math.abs(+await p.getAttribute('canvas','data-offset')-300.8)<.01);
+ await p.click('#home');await action('walkLeft');await action('idle');
+ assert.equal(+await p.getAttribute('canvas','data-offset'),0);
+ await p.click('[data-cue=wave]');await action('wave');
+ await p.click('#pause');
+ const frame=await p.getAttribute('canvas','data-frame');
+ await p.waitForTimeout(245);assert.equal(await p.getAttribute('canvas','data-frame'),frame);
+ await p.click('#pause');await action('idle');
+ await p.dragAndDrop('#parcel','#canvas');
+ await p.waitForSelector('#menu',{state:'visible'});await screenshot('06-reach');
+ assert.equal(await p.getAttribute('canvas','data-frame'),'19');
+ await p.click('[data-op="return"]');await action('offer');
+ await p.click('#portrait');await ready();
+ await p.setViewportSize({width:390,height:844});await screenshot('07-small');
+ assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+ console.log('errors',errors);
+ assert.deepEqual(errors,[]);
+ console.log('PASS local-only · review · 49-pose atlas · JA / ZH mouth · remembered mute · blink · both direction changes · home · pause · mock drop grip(19) · cancel · narrow layout');
+ } finally {await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

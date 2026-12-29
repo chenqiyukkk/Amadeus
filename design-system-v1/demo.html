@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Amadeus · 玻璃控件 · 离线演示</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="demo.css">
+<script defer src="dist/amadeus-glass.inject.js"></script>
+<script defer src="../avatar/kurisu2d/bundle.js"></script>
+<script defer src="demo.js"></script>
+</head>
+<body data-state="idle" data-action="none" data-pickup="clear" data-motion="home" data-walk="false">
+<main aria-label="Amadeus 离线演示">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <canvas id="tile" aria-hidden="true" hidden></canvas>
+  <canvas id="actor" role="img" aria-label="牧濑红莉栖"></canvas>
+  <div id="caption" hidden></div>
+  <p id="error" role="alert" hidden>请检查项目内的二维角色包。</p>
+  <div id="panel" hidden></div>
+  <div id="dock" hidden></div>
+  <p id="fallback" role="status" hidden>空间不足，请放大预览区域。</p>
+  <button id="restore" hidden>恢复演示</button>
+</main>
+</body>
+</html>

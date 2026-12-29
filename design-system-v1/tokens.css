@@ -1,0 +1,21 @@
+/* CSS pixels. The host scales its client rectangle once, using the WebView ratio. */
+:host {
+  --am-font: "Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --am-ink: #172b40; --am-muted: #425c73; --am-blue: #075dc1;
+  --am-action: linear-gradient(180deg,#1170de,#005dcf);
+  --am-me: linear-gradient(150deg,#0870df,#0060ce);
+  --am-ruby: #af3142; --am-line: #304e691f;
+  --am-radius: 26px; --am-dock-radius: 24px; --am-row-radius: 14px;
+  --am-glass: linear-gradient(145deg,#ffffff94,#ecf6ff68 50%,#e6f1ff83);
+  --am-blur: blur(24px) saturate(156%) brightness(1.035);
+  --am-paper: rgba(251,253,255,.68);
+  --am-hairline: inset 0 0 0 1px #ffffffae, inset 0 1px 0 #fffffff0, inset 0 -1px 0 #54698622;
+  --am-lift: 0 0 0 .6px #31527732, 0 3px 7px #25436111, 0 14px 40px -7px #1b42633d;
+  --am-control: inset 0 1px 0 #ffffffd6, 0 0 0 .5px #27456629, 0 2px 5px #0b2a4f15;
+  --am-spring: cubic-bezier(.25,1.41,.39,1);
+  --am-ease: cubic-bezier(.16,1,.3,1);
+  --am-focus: #005fca;
+}
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  :host { --am-paper:white; --am-muted:#2b435a; --am-line:#27456655 }
+}

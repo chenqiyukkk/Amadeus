@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Amadeus · 虚拟形象</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./stage.css">
+  <script src="./stage.js" defer></script>
+  <script src="./portrait.js" defer></script>
+  <script src="./player.js" defer></script>
+</head>
+<body data-state="idle" data-action="none">
+  <main aria-label="Amadeus">
+    <div id="screen" hidden>
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="-36 -36 72 72" fill="none" stroke="currentColor" stroke-width="1.6">
+          <ellipse rx="12" ry="32" transform="rotate(30)"/>
+          <ellipse rx="12" ry="32" transform="rotate(-30)"/>
+          <ellipse rx="12" ry="32" transform="rotate(90)"/>
+          <circle r="3.8" fill="currentColor"/>
+          <circle cx="16" cy="-27.7" r="2.5" fill="currentColor"/>
+        </svg>
+        <span>Amadeus</span>
+      </div>
+      <div class="status" role="status">
+        <span id="label">待机</span>
+        <svg width="36" height="22" viewBox="0 0 36 22" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <canvas id="actor" role="img" aria-label="身穿白大褂的红发研究员"></canvas>
+    <div id="caption" lang="zh-CN" dir="auto" aria-live="polite" hidden></div>
+    <p id="error" role="alert" hidden>角色素材加载失败，请检查 avatar/assets 文件夹。</p>
+    <noscript>请启用 JavaScript 播放角色动画。</noscript>
+  </main>
+</body>
+</html>

@@ -1,0 +1,728 @@
+// Deliberately no WinForms, HWND creation, P/Invoke, file, shell, network, or user input.
+// @@...@@ slots are independently pinned production fragments. All external observations
+// below are synthetic. No shortcut object is ever resolved or opened.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Text;
+using Unit.Amadeus.OrbitV2;
+
+namespace Unit { @@OrbitLayout@@ }
+namespace Unit { @@OrbitMotion@@ }
+
+class Probe {
+    static int assertions, failures, placements, cells, gestures;
+    static int dockGap, topGap, chatGap, focusGap, focusPressBlocked, chatHeights;
+    static int speedRuns,v2Clicks,v2Rejected,v2Slots,leaseChecks;
+    static int recoveredCards, compactCards, recoveredPills, nullSnapshotMisses;
+    static int legacyForegroundCases, legacyPositives, legacyBlocked, legacyRevoked, legacyRestored;
+    static int explorerCases, ringGates, staleHoverBlocked, stalePressBlocked, splitDownAccepted;
+    static int splitControls, mockedCancels;
+    static void Check(bool ok) {
+        ++assertions;
+        if (!ok) ++failures;
+    }
+    static void Print(string name, int value) { Console.WriteLine(name+"="+value); }
+    static int Px(int x,float s) { return (int)Math.Round(x*s); }
+    static Rectangle Box(int x,int y,int w,int h,float s) {
+        return new Rectangle(Px(x,s),Px(y,s),Px(w,s),Px(h,s));
+    }
+    static Point Center(Rectangle r) { return new Point(r.Left+r.Width/2,r.Top+r.Height/2); }
+
+    static class DesktopChrome {
+        @@inner@@
+    }
+    @@chat@@
+    @@labels@@
+    // Layout uses the count only. Validate five non-empty captions in run.py.
+    static readonly string[] DockLabels = DockKeys;
+    @@dock@@
+    @@duration@@
+    @@spring@@
+    @@round@@
+    @@geometry@@
+    @@mask@@
+    @@style@@
+
+    static void PlacementGaps(float s) {
+        var work=Box(0,0,1600,952,s);
+        var actor=Box(700,150,200,586,s);
+        var inner=DesktopChrome.Interior(work,s);
+        var icons=new List<Rectangle>();
+        Func<Rectangle,bool> free = r=>work.Contains(r) && !icons.Any(i=>i.IntersectsWith(r));
+        Check(!ChatSpace(work,actor,s,free).IsEmpty);
+        var ringCard=ChatSpace(work,actor,s,free,true);
+        Check(!ringCard.IsEmpty && ringCard.Right==inner.Right-Px(20,s));
+        foreach(int limit in new[]{412,352,304,303}) foreach(bool ring in new[]{false,true}) {
+            var strip=Box(0,200,1600,limit,s);
+            // Align the free band exactly to the current center candidate.
+            strip.Y=inner.Top+(inner.Height-strip.Height)/2;
+            var walls=new[]{Rectangle.FromLTRB(inner.Left,inner.Top,inner.Right,strip.Top),
+                            Rectangle.FromLTRB(inner.Left,strip.Bottom,inner.Right,inner.Bottom)};
+            var chosen=ChatSpace(work,actor,s,r=>strip.Contains(r),ring,walls);
+            Check(!chosen.IsEmpty && strip.Contains(chosen) && !actor.IntersectsWith(chosen));
+            if(limit<304) {
+                if(chosen.Height==Px(270,s) && chosen.Width==Px(382,s)) ++compactCards;
+                else Check(false);
+            } else Check(chosen.Height==strip.Height && chosen.Width==Px(438,s));
+            ++chatHeights;
+        }
+        foreach(int x in new[]{300,1230}) foreach(int y in new[]{312,706})
+            icons.Add(Box(x,y,72,80,s));
+        var alternative=Box(960,400,438,304,s);
+        Check(inner.Contains(alternative) && free(alternative) && !actor.IntersectsWith(alternative));
+        // A null snapshot is a separate control case, not proof the new search ran.
+        if(ChatSpace(work,actor,s,free).IsEmpty) ++nullSnapshotMisses;
+        var state=new Exposure();
+        state.Snapshot(work,icons.ToArray());
+        var card=ChatSpace(work,actor,s,state.Free,false,state.Obstacles());
+        if (card.IsEmpty) ++chatGap;
+        else {
+            Check(inner.Contains(card) && free(card) && !actor.IntersectsWith(card));
+            Check(card==Box(960,392,438,304,s));
+            if(s==1) { Print("card_left_dip",card.Left); Print("card_top_dip",card.Top); }
+            ++recoveredCards;
+        }
+        var band=Box(0,416,1600,44,s);
+        var wallsForPill=new[]{Rectangle.FromLTRB(inner.Left,inner.Top,inner.Right,band.Top),
+                                Rectangle.FromLTRB(inner.Left,band.Bottom,inner.Right,inner.Bottom)};
+        Check(ChatSpace(work,actor,s,r=>band.Contains(r),false,wallsForPill).IsEmpty);
+        var pill=Gap(inner,actor,new Size(Px(268,s),Px(44,s)),
+            new Point(actor.Right+Px(20,s),actor.Top+actor.Height/2),wallsForPill,r=>band.Contains(r));
+        if(!pill.IsEmpty && band.Contains(pill) && !actor.IntersectsWith(pill)) ++recoveredPills;
+        else Check(false);
+        Check(Gap(inner,actor,pill.Size,pill.Location,wallsForPill,r=>false).IsEmpty);
+
+        icons.Clear();
+        var tray=ArrangeBar(true,work,s,free);
+        Check(tray!=null && ArrangeBar(false,work,s,free)!=null);
+        Check(tray.Cells.Count==5 && tray.Bounds.Width==Px(344,s) &&
+            tray.Bounds.X==(work.Width-tray.Bounds.Width)/2 && tray.Groups[0].Height==Px(62,s));
+        int[] centers={666,730,794,870,934};
+        for(int i=0;i<centers.Length;i++) {
+            Check(Math.Abs(tray.Bounds.Left+tray.Center(i)-Px(centers[i],s))<=1 &&
+                tray.Hit(new Point((int)tray.Center(i),Center(tray.Groups[0]).Y))==i);
+        }
+        foreach(int x in new[]{600,920}) icons.Add(Box(x,860,80,80,s));
+        // An entire raised dock could fit without touching either icon.
+        Check(free(Box(24,851,344,94,s)));
+        state.Snapshot(work,icons.ToArray());
+        var recovered=ArrangeBar(true,work,s,state.Free,state.Obstacles());
+        if (recovered==null) ++dockGap;
+        else {
+            Check(recovered.CanStay(work,s,state.Free) && free(recovered.Bounds));
+            if(s==1)Print("dock_left_dip",recovered.Bounds.Left);
+            Check(!recovered.CanStay(work,s,r=>false));
+        }
+        icons.Clear();
+        foreach(int x in new[]{80,250,420,1060,1220,1380})
+            icons.Add(Box(x,0,80,80,s));
+        Check(free(Box(600,2,168,28,s)) && free(Box(780,2,139,28,s)));
+        state.Snapshot(work,icons.ToArray());
+        var top=ArrangeBar(false,work,s,state.Free,state.Obstacles());
+        if (top==null || top.Groups.Count!=2) ++topGap;
+        else {
+            Check(top.CanStay(work,s,state.Free));
+            Check(top.Groups[0].Right<top.Groups[1].Left);
+            if(s==1) {
+                Print("top_left_dip",top.Bounds.Left+top.Groups[0].Left);
+                Print("top_right_dip",top.Bounds.Left+top.Groups[1].Left);
+            }
+        }
+    }
+
+    static void Geometry(float s,int x,int y) {
+        var work=new Rectangle(x,y,Px(1600,s),Px(952,s));
+        var inner=DesktopChrome.Interior(work,s);
+        var actor=Box(700,150,200,586,s);
+        actor.Offset(x,y);
+        var obstacle=Box(535,324,100,95,s);
+        obstacle.Offset(x,y);
+        foreach(int count in new[]{0,1,2,3,12,13,47,64}) {
+            Func<Rectangle,bool> free=r=>!obstacle.IntersectsWith(r);
+            Rectangle[] boxes=Layout(inner,actor,s,count,free);
+            Check(boxes.Length<=count && (count<=1 || boxes.Length>=2));
+            Check(boxes.SequenceEqual(Layout(inner,actor,s,count,free)));
+            int capacity=boxes.Length<count?boxes.Length-1:boxes.Length;
+            if(count>0 && capacity>0) {
+                var seen=new HashSet<int>();
+                for(int page=0;page<(count+capacity-1)/capacity;page++)
+                    for(int k=0;k<capacity && page*capacity+k<count;k++)
+                        Check(seen.Add(page*capacity+k));
+                Check(seen.Count==count);
+            }
+            for(int i=0;i<boxes.Length;i++) {
+                ++placements;
+                var r=boxes[i];
+                Check(inner.Contains(r)&&free(r)&&!r.IntersectsWith(actor));
+                Check(!boxes.Take(i).Any(b=>b.IntersectsWith(r)));
+                using(var mask=Mask(r.Size)) {
+                    Check(mask.IsVisible(r.Width/2,r.Height/3));
+                    Check(mask.IsVisible(r.Width/2,Px(73,s)));
+                    Check(!mask.IsVisible(1,1) && !mask.IsVisible(r.Width/2,Px(60,s)));
+                }
+            }
+        }
+        Check(Layout(inner,actor,s,6,r=>false).Length==0);
+        foreach(bool dock in new[]{true,false}) {
+            var plan=ArrangeBar(dock,work,s,r=>true);
+            Check(plan!=null && work.Contains(plan.Bounds));
+            Check(ArrangeBar(dock,work,s,r=>false)==null);
+            if(plan==null) continue;
+            for(int i=0;i<plan.Cells.Count;i++) {
+                plan.Label=i;
+                foreach(int ms in new[]{0,55,110,Duration,Duration+20}) {
+                    ++cells;
+                    if(dock) for(int k=0;k<plan.Cells.Count;k++)
+                        plan.Lift[k]=Math.Max(0,Math.Min(1.08f,Target(k,i)*Spring((float)ms/Duration)));
+                    var p=Center(plan.Cells[i].Rect);
+                    using(var shape=plan.Shape()) {
+                        Check(shape.IsVisible(p) && plan.Hit(p)==i);
+                        if(!dock)continue;
+                        var tip=plan.Bubble();
+                        if(!tip.IsEmpty) {
+                            var q=Center(Rectangle.Round(tip));
+                            Check(shape.IsVisible(q) && plan.Hit(q)==i);
+                        }
+                        Check(!shape.IsVisible(1,1) && plan.Hit(new Point(1,1))<0);
+                    }
+                }
+            }
+        }
+    }
+
+    // None of these fixtures use OS handles, local DPI, or the actual system clock.
+    static class Environment { internal static int TickCount; }
+    sealed class Exposure {
+        @@timing@@
+        @@empty@@
+        class Desktop {
+            public Rectangle Work;
+            public IntPtr List,Host,Wallpaper;
+            public Func<IntPtr,bool> IsWallpaper;
+            public bool Orbit { get { return IsWallpaper!=null; } }
+        }
+        class Reading { public int Start; public Rectangle[] Padded,Raw; public Desktop Desktop; }
+        Desktop current=new Desktop();
+        Reading latest=new Reading();
+        bool available,selecting,hit,cooling;
+        string reason;
+        int observed,hitAt;
+        Point? tested;
+        object pending;
+        readonly List<Rectangle> bars=new List<Rectangle>();
+        Point cursor;
+        IntPtr under;
+        bool GetCursorPos(out Point p) { p=cursor; return true; }
+        IntPtr WindowFromPoint(Point p) { return under; }
+        IntPtr GetAncestor(IntPtr p,int mode) { return p==(IntPtr)9?p:(IntPtr)1; }
+        bool Ours(IntPtr p) { return p==(IntPtr)9; }
+        void Start(Desktop d,Point p) { pending=new object(); }
+        @@fresh@@
+        @@visibility@@
+        @@exposed@@
+        @@reset@@
+        @@obstruction@@
+        internal void Snapshot(Rectangle work,Rectangle[] icons) {
+            current=new Desktop{Work=work};
+            latest=new Reading{Desktop=current,Raw=icons,Padded=icons,Start=Environment.TickCount};
+            available=true;
+            observed=Environment.TickCount;
+        }
+        internal void ExplorerOnly(Rectangle work,Rectangle icon) {
+            // The app occupies the adjacent monitor. It shares neither pixels nor handles.
+            Snapshot(work,new[]{icon});
+            current.List=under=(IntPtr)4;
+            var other=new Rectangle(work.Right,work.Y,1680,1050);
+            Check(Obstruction(work,other,false,false)==null);
+            other.Offset(-1,0);
+            Check(Obstruction(work,other,false,false)=="covered");
+            hit=true; hitAt=observed;
+            cursor=Center(icon); tested=cursor;
+            Point report;
+            Check(OverIcon(out report) && report==cursor);
+            hit=false; Check(!OverIcon(out report));
+            hit=true; under=(IntPtr)9; Check(!OverIcon(out report));
+            ++explorerCases;
+        }
+        internal void Run() {
+            current.Work=new Rectangle(-1920,-150,1920,1040);
+            Rectangle icon=new Rectangle(-1800,-45,80,100);
+            cursor=Center(icon);
+            tested=cursor;
+            under=current.List=(IntPtr)4;
+            latest.Raw=new[]{icon};
+            latest.Padded=new[]{Rectangle.Inflate(icon,8,8)};
+            latest.Desktop=current;
+            Environment.TickCount=observed=hitAt=latest.Start=10000;
+            available=hit=true;
+            Point reported;
+            Check(OverIcon(out reported) && reported==cursor);
+            bool currentReservation=true;
+            var reserved=new Rectangle(-1200,200,100,50);
+            reservations.Add(new Reservation{Area=reserved,StillValid=()=>currentReservation});
+            Check(Partial && !Free(reserved) && Obstacles().Length==2);
+            currentReservation=false;
+            Check(Obstacles()==null && !OverIcon(out reported));
+            reservations.Clear();
+            Check(!Free(new Rectangle(icon.Right,icon.Top,4,4)));
+            Check(Free(new Rectangle(icon.Right+10,icon.Top,4,4)));
+            hit=false; Check(!OverIcon(out reported));
+            hit=true; selecting=true; Check(!OverIcon(out reported));
+            selecting=false; under=(IntPtr)9; Check(!OverIcon(out reported));
+            under=current.List; cursor.X++; Check(!OverIcon(out reported) && pending!=null);
+            cursor.X--; hitAt-=450; Check(!OverIcon(out reported));
+            hitAt=observed; latest.Start-=ExpireMs;
+            Check(!OverIcon(out reported) && !Free(new Rectangle(icon.Right+10,icon.Top,4,4)));
+            Check(Exposed(Hits.List|Hits.Local) && !Exposed(Hits.List|Hits.Unknown));
+            Check(Obstruction(current.Work,new Rectangle(0,0,1600,900),false,false)==null);
+            Check(Obstruction(current.Work,new Rectangle(-1,0,1600,900),false,false)=="covered");
+            int start=assertions;
+            var old=current;
+            var delayed=latest;
+            delayed.Start=observed;
+            EnterMode(true);
+            Check(current==null && latest==null && !available && tested==null && reason=="mode-change");
+            bool leased=true;
+            current=new Desktop{Work=old.Work,Host=(IntPtr)1,List=old.List,Wallpaper=(IntPtr)7,
+                IsWallpaper=h=>leased && (h==(IntPtr)7 || h==(IntPtr)8)};
+            observed=Environment.TickCount;
+            available=true;
+            pending=null;
+            var tray=new Rectangle(-1920,850,1920,40);
+            bars.Add(tray);
+            Check(Free(icon) && !Free(tray) && !OverIcon(out reported) && pending==null);
+            for(int i=0;i<16;i++) {
+                Check(Exposed((Hits)i,true)==(i==8 || i==10));
+                Check(Exposed((Hits)i,false)==(i==1 || i==3));
+                Check(OrbitTarget((Hits)i)==(i==2 || i==8));
+            }
+            Check(Classify(current,current.Host)==Hits.Unknown);
+            Check(Classify(current,current.List)==Hits.List);
+            Check(Classify(current,current.Wallpaper)==Hits.Wallpaper);
+            Check(Classify(current,(IntPtr)8)==Hits.Wallpaper);
+            Check(Classify(current,(IntPtr)9)==Hits.Local);
+            Check(Classify(current,(IntPtr)55)==Hits.Unknown);
+            leased=false;
+            Check(!Free(icon) && !OverIcon(out reported) && Classify(current,(IntPtr)8)==Hits.Unknown);
+            leased=true;
+            observed-=350; Check(!Free(icon)); observed=Environment.TickCount;
+            current.IsWallpaper=h=>{throw new InvalidOperationException();};
+            Check(!Free(icon));
+            EnterMode(false);
+            Check(current==null && latest==null && !available);
+            current=new Desktop{Work=old.Work,List=old.List};
+            available=true; latest=delayed;
+            Check(!Free(new Rectangle(icon.Right+10,icon.Top,4,4)) && !OverIcon(out reported));
+            leaseChecks=assertions-start;
+        }
+    }
+
+    sealed class OrbitHost {
+        readonly Probe owner;
+        internal OrbitHost(Probe probe) { owner=probe; }
+        public bool Enabled=true;
+        public void Hide() { Enabled=false; }
+        public OrbitPlan Review(string sender,string current,string message,bool active) {
+            Check(active && Enabled && sender==current && message=="orbit."+owner.session+".synthetic");
+            ++owner.requested;
+            if(owner.loseDuringReview)owner.foreground=(IntPtr)3;
+            return new OrbitPlan{Status="confirm",Owner=owner};
+        }
+        public OrbitPlan Decide(OrbitPlan plan,bool yes,string source,bool valid) {
+            Check(!yes && !valid && source=="" && plan.Owner==owner);
+            ++mockedCancels;
+            return new OrbitPlan{Status="cancelled"};
+        }
+    }
+    sealed class OrbitPlan { public string Status; public Probe Owner; }
+    static class OrbitPicker {
+        public static bool Ask(Tile t,OrbitPlan p) {
+            ++p.Owner.prompts;
+            return false; // always decline in memory. There is no real confirmation or open path.
+        }
+    }
+    sealed class Screen {
+        public readonly Rectangle WorkingArea=new Rectangle(-10000,-10000,20000,20000);
+        public readonly string DeviceName="synthetic";
+        public static Screen FromHandle(IntPtr h) { return new Screen(); }
+    }
+    sealed class Entry {
+        public string Title="fixture",Id="synthetic";
+        public readonly FixtureImage Picture=new FixtureImage();
+    }
+    sealed class FixtureImage { public void Dispose() {} }
+    sealed class Message { public int Msg; public IntPtr WParam,Result; }
+    enum Keys { None, Shift }
+    static class SystemInformation { public static readonly Size DragSize=new Size(4,4); }
+    class FixtureBase {
+        protected virtual void WndProc(ref Message m) {}
+        protected void Invalidate() {}
+    }
+    sealed class Tile : FixtureBase {
+        public readonly IntPtr Handle=(IntPtr)9;
+        public bool IsHandleCreated=true,Visible=true,Enabled=true,IsDisposed=false;
+        public Rectangle Box,Bounds;
+        public Entry Item=new Entry();
+        public Keys ModifierKeys=Keys.None;
+        readonly Probe owner;
+        bool pressed;
+        PressPermit permit;
+        Point down;
+        int stamp;
+        public Tile(Probe p) { owner=p; Box=Bounds=new Rectangle(-1100,300,106,84); }
+        public Tile(Probe p,Rectangle r,string title,Entry item) {
+            owner=p; Box=Bounds=r; Item=item; Visible=false;
+        }
+        public void Show() { Visible=true; }
+        public void Dispose() { IsDisposed=true; Visible=Enabled=IsHandleCreated=false; }
+        bool GetCursorPos(out Point p) { p=owner.cursor; return true; }
+        IntPtr WindowFromPoint(Point p) { return owner.WindowFromPoint(p); }
+        public IntPtr Send(int msg,int param=0) {
+            var m=new Message{Msg=msg,WParam=(IntPtr)param};
+            WndProc(ref m);
+            return m.Result;
+        }
+        @@gesture@@
+    }
+    bool disposed=false, Asking=false, clicked, redraw, visible=true, Production=true;
+    int lastClick,lastUpdate,page,requested,prompts;
+    bool loseDuringReview;
+    const string origin="fixture";
+    long revision;
+    float scale;
+    bool cramped;
+    int loaded,leaves;
+    readonly List<Entry> entries=new List<Entry>();
+    readonly OrbitHost host;
+    string session="fixture";
+    Point cursor;
+    IntPtr foreground=(IntPtr)1;
+    Rectangle work=new Rectangle(-1920,0,1920,1000),actor=new Rectangle(-920,90,220,750);
+    readonly List<Tile> windows=new List<Tile>();
+    Tile looking;
+    bool clear=true,obscured;
+    Func<Rectangle,bool> free;
+    Probe() { free=r=>clear; host=new OrbitHost(this); }
+    void Clear() { throw new InvalidOperationException(); }
+    void notice(string text) { throw new InvalidOperationException(); }
+    void hover(double x,double y) {
+        if(Double.IsNaN(x) && Double.IsNaN(y)) ++leaves;
+        else Check(x>=0 && x<=1 && y>=0 && y<=1);
+    }
+    // No catalog, grant token, image data, or shell access. The caller has one synthetic item.
+    bool LoadSelection() {
+        host.Enabled=true; session="fixture-"+(++loaded);
+        entries.Add(new Entry());
+        return true;
+    }
+    @@retire@@
+    @@update@@
+    static IntPtr GetShellWindow() { return (IntPtr)1; }
+    IntPtr GetForegroundWindow() { return foreground; }
+    static bool IsWindowVisible(IntPtr h) { return h!=IntPtr.Zero && h!=(IntPtr)12; }
+    static int GetClassNameW(IntPtr h,StringBuilder name,int capacity) {
+        name.Append(h==(IntPtr)2 || h==(IntPtr)10 || h==(IntPtr)12 ? "WorkerW" :
+            h==(IntPtr)11 ? "Shell_TrayWnd" : "Other");
+        return name.Length;
+    }
+    static uint GetWindowThreadProcessId(IntPtr h,out uint pid) {
+        pid=h==(IntPtr)9 ? 101u : h==(IntPtr)3 || h==(IntPtr)10 ? 202u : 8u;
+        return 1;
+    }
+    IntPtr WindowFromPoint(Point p) {
+        if(obscured) return (IntPtr)99;
+        foreach(Tile t in windows) if(t.Bounds.Contains(p)) using(var mask=Mask(t.Bounds.Size))
+            if(mask.IsVisible(p.X-t.Bounds.Left,p.Y-t.Bounds.Top))return t.Handle;
+        return IntPtr.Zero;
+    }
+    // Run Live, Look and Press with only in-memory screen, review and cancellation fixtures.
+    @@decision@@
+    void Gesture(string test,bool allowed) {
+        ++gestures;
+        var t=new Tile(this);
+        windows.Add(t);
+        Environment.TickCount=lastUpdate=10000;
+        cursor=new Point(t.Box.Left+53,t.Box.Top+29);
+        if(test=="caption") cursor.Y=t.Box.Top+73;
+        if(test=="gap") cursor.Y=t.Box.Top+60;
+        if(test=="shift") t.ModifierKeys=Keys.Shift;
+        if(test=="worker") foreground=(IntPtr)2;
+        if(test=="other") foreground=(IntPtr)3;
+        if(test=="expired") lastUpdate-=451;
+        if(test=="blocked") clear=false;
+        if(test=="page") t.Item=null;
+        Check(t.Send(0x21)==(IntPtr)3);
+        Look(t,true);
+        if(test=="other") Check(looking==null);
+        if(test=="normal" || test=="worker") Check(looking==t);
+        t.Send(0x201,1);
+        if(test=="release_elsewhere") obscured=true;
+        if(test=="moved") t.Bounds.Offset(1,0);
+        if(test=="drag") cursor.X+=4;
+        if(test=="long") Environment.TickCount=lastUpdate=11000;
+        if(test=="leave") t.Send(0x2a3);
+        if(test=="cancel") t.Send(0x1f);
+        if(test=="revoked") session=null;
+        t.Send(0x202);
+        if(test=="duplicate") { t.Send(0x201,1);t.Send(0x202); }
+        Check(requested==(allowed?1:0) && prompts==requested && !Asking);
+        Check(test=="page"?page==1 && redraw:page==0 && !redraw);
+    }
+    static class RingForeground {
+        static IntPtr fgFixture;
+        static IntPtr GetForegroundWindow() { return fgFixture; }
+        static uint GetCurrentProcessId() { return 101; }
+        @@ringForeground@@
+        internal static bool CheckHandle(int h) {
+            fgFixture=(IntPtr)h;
+            return DesktopOrHost();
+        }
+    }
+    // Mock only the inputs to CanUseRing. No screen API is linked into this program.
+    sealed class RingGate {
+        sealed class Flags {
+            public bool Ready=true, Animated2D=true, Paused, Partial, Asking, Visible;
+            public string Portrait="full", state="idle";
+        }
+        static class Program { internal static bool Native=true,NativeTest,Verify; }
+        static class Screen { internal static object[] AllScreens=new object[1]; }
+        Flags desktopVisibility=new Flags(),Player=new Flags(),access=new Flags(),
+            shortcuts=new Flags(),current=new Flags(),desktopMenu,shelf;
+        object selected=new object(), preferences, rejectedOrbitLayer;
+        bool orbitDisplayInvalidated;
+        IntPtr surfaceId=(IntPtr)7;
+        string actorPosition="center";
+        long settingsUntil;
+        bool started=true,panelChecked=true,chromeEnabled=true,chromeVisible=true;
+        bool closed,screensChanged,switching,manual,covered,failed,layoutPending,trayExpanded;
+        @@ringEligibility@@
+        internal void Run() {
+            int n=assertions;
+            Check(CanUseRing());
+            Screen.AllScreens=new object[2]; Check(!CanUseRing());
+            Screen.AllScreens=new object[1]; desktopVisibility.Partial=true; Check(!CanUseRing());
+            desktopVisibility.Partial=false; covered=true; Check(!CanUseRing());
+            covered=false; panelChecked=false; Check(!CanUseRing());
+            panelChecked=true; Check(CanUseRing());
+            rejectedOrbitLayer=new object(); Check(!CanUseRing());
+            rejectedOrbitLayer=null; orbitDisplayInvalidated=true; Check(!CanUseRing());
+            orbitDisplayInvalidated=false; Check(CanUseRing());
+            Check(RingForeground.CheckHandle(1) && RingForeground.CheckHandle(9));
+            foreach(int h in new[]{0,2,3,10,11}) Check(!RingForeground.CheckHandle(h));
+            ringGates=assertions-n;
+        }
+    }
+    void TickLegacy(float s, int fg, bool show) {
+        Environment.TickCount+=100;
+        foreground=(IntPtr)fg;
+        Update(work,actor,s,show,r=>clear);
+    }
+    void ForegroundCase(float s, int fg) {
+        ++legacyForegroundCases;
+        Environment.TickCount=5000;
+        work=Box(-1600,-150,1600,952,s);actor=Box(-900,-20,200,586,s);
+        visible=false; session=null;
+        TickLegacy(s,fg,true);
+        bool allowed=fg==1 || fg==2;
+        if(!allowed) {
+            if(windows.Count!=0) ++focusGap;
+            Check(windows.Count==0 && loaded==0 && !visible);
+            ++legacyBlocked;
+            return;
+        }
+        Check(visible && windows.Count==1 && loaded==1);
+        if(windows.Count!=1)return;
+        var t=windows[0];
+        cursor=new Point(t.Box.Left+t.Box.Width/2,t.Box.Top+t.Box.Height/3);
+        Look(t,true); Check(looking==t);
+        t.Send(0x201,1); t.Send(0x202);
+        Check(requested==1 && prompts==1 && !Asking && looking==null && leaves==1);
+        ++legacyPositives;
+    }
+    void LoseAndRestore(float s) {
+        Environment.TickCount=10000;
+        work=Box(-1600,-150,1600,952,s);actor=Box(-900,-20,200,586,s);
+        visible=false; session=null;
+        TickLegacy(s,1,true);
+        if(windows.Count!=1){Check(false);return;}
+        var t=windows[0];
+        var sessionBefore=session;
+        cursor=new Point(t.Box.Left+t.Box.Width/2,t.Box.Top+t.Box.Height/3);
+        Look(t,true); Check(looking==t);
+        t.Send(0x201,1);
+        foreground=(IntPtr)3;
+        // Before the next poll: reject release even though a stale tile still exists.
+        t.Send(0x202); Check(requested==0);
+        if(requested==0) ++stalePressBlocked;
+        Look(t,false); Look(t,true); Check(looking==null);
+        if(looking==null) ++staleHoverBlocked;
+        // The original list is independently eligible for verified hover.
+        new Exposure().ExplorerOnly(work,Box(-1500,0,80,80,s));
+        // Hover again, then lose the foreground. Revoke must stop the gaze and remove all hits.
+        foreground=(IntPtr)1; Look(t,true); Check(looking==t);
+        TickLegacy(s,3,true);
+        if(windows.Count!=0 || !t.IsDisposed || looking!=null) ++focusGap;
+        Check(!visible && !host.Enabled && t.IsDisposed && windows.Count==0 &&
+            session==null && entries.Count==0 && looking==null && leaves==2);
+        if(t.IsDisposed && windows.Count==0) ++legacyRevoked;
+        Press(t); Check(requested==0);
+        if(requested==0) ++focusPressBlocked;
+        TickLegacy(s,1,true);
+        Check(visible && windows.Count==1 && windows[0]!=t && session!=sessionBefore && loaded==2);
+        if(windows.Count!=1)return;
+        Press(t); Check(requested==0);
+        var replacement=windows[0];
+        Look(replacement,true); Check(looking==replacement);
+        replacement.Send(0x201,1); replacement.Send(0x202);
+        if(requested==1) ++legacyRestored;
+        Check(requested==1);
+        TickLegacy(s,1,false);
+        Check(windows.Count==0 && replacement.IsDisposed);
+    }
+    void SplitDown(float s,string mode) {
+        // A down after an intervening foreground loss, before the timer observes it.
+        Environment.TickCount=15000;
+        visible=false; session=null;
+        TickLegacy(s,1,true);
+        if(windows.Count!=1){Check(false);return;}
+        var t=windows[0];
+        cursor=new Point(t.Box.Left+t.Box.Width/2,t.Box.Top+t.Box.Height/3);
+        foreground=mode=="split" || mode=="still_foreign" ? (IntPtr)3 : (IntPtr)1;
+        t.Send(0x201,1);
+        Environment.TickCount+=30;
+        if(mode=="cancel") t.Send(0x1f);
+        if(mode=="tick") TickLegacy(s,3,true);
+        if(mode=="worker_tick") TickLegacy(s,2,true);
+        if(mode=="revision") ++revision;
+        if(mode=="session") session="new";
+        loseDuringReview=mode=="review";
+        foreground=mode=="still_foreign" ? (IntPtr)3 : mode=="worker" ? (IntPtr)2 : (IntPtr)1;
+        t.Send(0x202);
+        Check(!Asking && prompts<=requested && requested<=1);
+        if(mode=="split") {
+            Check(requested==0);
+            if(prompts!=0) ++splitDownAccepted;
+        } else {
+            Check(prompts==(mode=="normal"?1:0));
+            Check(requested==(mode=="normal" || mode=="review"?1:0));
+            ++splitControls;
+        }
+    }
+    static void OrbitV2(float scale) {
+        var work=Box(-1600,-100,1600,816,scale);
+        var actor=Box(-900,10,200,586,scale);
+        var chat=Box(-480,150,438,304,scale);
+        var layout=OrbitLayout.Create(work,actor,chat,scale,68,84);
+        Check(layout!=null);
+        if(layout==null)return;
+        var reach=new OrbitMotion(layout,84,120,0);
+        for(int index=0;index<84;index++) {
+            reach.Select(index,0);
+            var slots=reach.Slots();
+            Check(slots.Any(a=>a.Index==index && a.Opacity>=.95));
+            foreach(var item in slots) {
+                ++v2Slots;
+                Check(work.Contains(item.Bounds) && !item.Bounds.IntersectsWith(actor) &&
+                    !item.Bounds.IntersectsWith(chat) && !item.Bounds.IntersectsWith(layout.Pager));
+                Check(!slots.Any(b=>item.Index!=b.Index && item.Bounds.IntersectsWith(b.Bounds)));
+            }
+        }
+        foreach(int seconds in new[]{90,120,150}) foreach(int hz in new[]{30,60,120}) {
+            var m=new OrbitMotion(layout,84,seconds,0);
+            double sum=0;
+            long now=0;
+            for(int frame=1;frame<=seconds*hz*2;frame++) {
+                long priorTime=now;
+                now=(long)Math.Round(1000.0*frame/hz);
+                double prev=m.Turns;
+                m.Advance(now,false);
+                double diff=m.Turns-prev;
+                if(diff<-.5)diff+=1;
+                // The caller passes whole milliseconds. At 120 Hz steps alternate 8 and 9 ms.
+                if(Math.Abs(diff-(now-priorTime)/(seconds*1000.0))>1e-10) { Check(false); break; }
+                sum+=diff;
+            }
+            Check(Math.Abs(sum-2)<1e-8);
+            ++speedRuns;
+            double rest=m.Turns;
+            m.Paused=true; m.Advance(now+=10000,false);
+            m.Paused=false; m.Advance(now+=50,true);
+            m.Advance(now+=160,false);
+            Check(rest==m.Turns);
+        }
+        var test=new OrbitMotion(layout,84,120,0);
+        var threshold=new Size(Px(4,scale),Px(4,scale));
+        for(int n=0;n<125;n++) {
+            int i=n%84;
+            long t=n*3000L;
+            test.Select(i,t);
+            var b=test.Slots().Single(k=>k.Index==i).Bounds;
+            var p=Center(b);
+            test.ClearInput(t);
+            test.Enter(i,t);
+            Check(!test.ReadyToLook(t+84) && test.ReadyToLook(t+85));
+            double held=test.Turns;
+            Check(test.Down(i,b,p,true,t+100));
+            test.Advance(t+200,false);
+            Check(held==test.Turns);
+            if(test.Up(i,b,p,true,t+200,threshold)) ++v2Clicks; else Check(false);
+            Check(test.Down(i,b,p,true,t+210));
+            if(!test.Up(i,b,p,true,t+240,threshold)) ++v2Rejected; else Check(false);
+            Check(test.Down(i,b,p,true,t+900));
+            bool accepted=false;
+            switch(n%5) {
+                case 0: test.Leave(i,t+920); break;
+                case 1: b.Offset(1,0); break;
+                case 2: p.X+=threshold.Width; break;
+                case 3: test.CancelPress(); break;
+                case 4: test.Step(1,t+920); break;
+            }
+            accepted=test.Up(i,b,p,true,t+960,threshold);
+            if(!accepted) ++v2Rejected; else Check(false);
+        }
+    }
+    static void Main() {
+        foreach(float s in new[]{1f,1.25f,1.5f,1.75f,2f,2.25f,2.5f,3f}) {
+            PlacementGaps(s);
+            Geometry(s,0,0);
+            Geometry(s,-4800,-400);
+            Geometry(s,1920,270);
+            OrbitV2(s);
+            foreach(int fg in new[]{1,2,3,9,10,11,12,0}) new Probe().ForegroundCase(s,fg);
+            new Probe().LoseAndRestore(s);
+            foreach(string mode in new[]{"normal","still_foreign","cancel","tick","review","split",
+                "worker","worker_tick","revision","session"})
+                new Probe().SplitDown(s,mode);
+        }
+        Check((Style(0x40000)&0x08040088)==0x08000080);
+        new Exposure().Run();
+        new RingGate().Run();
+        foreach(string test in new[]{"normal","caption","worker","duplicate"})new Probe().Gesture(test,true);
+        foreach(string test in new[]{"other","gap","shift","expired","blocked","page","release_elsewhere",
+            "moved","drag","long","leave","cancel","revoked"})new Probe().Gesture(test,false);
+        Print("assertions",assertions); Print("failed",failures);
+        Print("tile_placements",placements); Print("bar_hit_samples",cells); Print("gestures",gestures);
+        Print("dock_placement_gap",dockGap); Print("top_placement_gap",topGap);
+        Print("chat_placement_gap",chatGap); Print("other_foreground_hover_gap",focusGap);
+        Print("chat_height_samples",chatHeights);
+        Print("chat_cards_recovered",recoveredCards);
+        Print("chat_compact_cards",compactCards);
+        Print("chat_pills_recovered",recoveredPills);
+        Print("chat_null_snapshot_misses",nullSnapshotMisses);
+        Print("other_foreground_press_blocked",focusPressBlocked);
+        Print("legacy_foreground_cases",legacyForegroundCases);
+        Print("legacy_eligible",legacyPositives); Print("legacy_hidden",legacyBlocked);
+        Print("legacy_revoked",legacyRevoked); Print("legacy_restored",legacyRestored);
+        Print("legacy_before_update_hover_blocked",staleHoverBlocked);
+        Print("legacy_before_update_release_blocked",stalePressBlocked);
+        Print("legacy_foreign_down_prompt_gap",splitDownAccepted);
+        Print("legacy_foreground_controls",splitControls); Print("mocked_cancellations",mockedCancels);
+        Print("explorer_adjacent_cases",explorerCases); Print("v2_host_gates",ringGates);
+        Print("lease_checks",leaseChecks); Print("v2_synthetic_speed_runs",speedRuns);
+        Print("v2_accepted_clicks",v2Clicks); Print("v2_rejected_clicks",v2Rejected);
+        Print("v2_slot_samples",v2Slots);
+    }
+}

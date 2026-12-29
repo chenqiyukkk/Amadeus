@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./scene.css">
+  <script defer src="./portrait.js"></script>
+  <script defer src="./movement.js"></script>
+  <script defer src="./scene.js"></script>
+  <script defer src="./player.js"></script>
+  <title>Amadeus</title>
+</head>
+<body data-state="idle" data-action="none">
+  <main id="screen" aria-label="Amadeus 二维互动壁纸">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <canvas id="tile" aria-hidden="true" hidden></canvas>
+    <canvas id="actor" role="img" aria-label="研究员"></canvas>
+    <img id="portrait" alt="二维半身立绘" hidden>
+    <div id="caption" dir="auto" aria-live="polite" hidden></div>
+    <p id="error" role="alert" hidden>壁纸素材载入失败。请从托盘返回调试窗口。</p>
+  </main>
+</body>
+</html>

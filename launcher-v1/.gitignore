@@ -1,0 +1,9 @@
+/portable/
+/Amadeus-Private-Portable*.zip
+/Amadeus-*.zip
+/Amadeus-*/
+/gate-*/
+/reports/*.json
+/build-*/
+/tests/*/
+*.partial

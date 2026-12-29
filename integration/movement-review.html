@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file:">
+<title>动作回放 · Amadeus</title>
+<style>
+*{box-sizing:border-box}
+html{background:#101726;color:#f4f6fc;font:15px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 20% -20%,#233651,transparent 65%)}
+main{width:min(94vw,1440px);margin:auto;padding:clamp(16px,3vh,40px) 0 24px}
+header,nav,.toolbar,.rates,.stepper,footer,.timeline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer,.toolbar{justify-content:space-between}
+h1{font-size:23px;letter-spacing:.04em;margin:0;display:flex;gap:14px;align-items:center}
+h1 span{font-size:13px;letter-spacing:.15em;font-weight:600;color:#91eadf}
+nav{gap:6px}
+button,a{color:#c5cfe2;font:inherit;font-weight:500}
+button{background:#243148;border:1px solid transparent;border-radius:9px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#99e7dd;color:#0f3136;font-weight:650}
+button:hover{border-color:#8aaac8}
+button:disabled{opacity:.4;cursor:auto}
+:focus-visible{outline:3px solid #d2f1ff;outline-offset:3px}
+a{text-underline-offset:4px;text-decoration-color:#7194a2}
+a:hover{color:#9af0df}
+figure{margin:18px 0 0;position:relative;background:#080f1b;border-radius:14px;overflow:hidden}
+video{display:block;width:100%;height:min(62vw,calc(100dvh - 284px));min-height:275px;object-fit:contain;cursor:pointer}
+.timeline{flex-wrap:nowrap;padding:10px 0;gap:12px}
+.timeline button{padding:5px 11px;font-size:14px;white-space:nowrap}
+input[type=range]{flex:1;min-width:72px;accent-color:#99e7dd;cursor:pointer;margin:0}
+section:fullscreen{display:flex;flex-direction:column;background:#101726;padding:14px 24px}
+section:fullscreen figure{flex:1;min-height:120px;margin:0}
+section:fullscreen video{height:100%;min-height:0}
+.toolbar{gap:12px}
+#counter{font:14px/1.25 Consolas,monospace;letter-spacing:.03em;min-width:100px;text-align:center;color:#d5e0f1}
+#time{font:14px/1 Consolas,monospace;font-variant-numeric:tabular-nums;color:#e4f7f4}
+.rates,.stepper{gap:6px}
+.rates button,.stepper button{padding:7px 12px;font-size:14px}
+#hint,footer{font-size:14px;color:#bdcce0}
+#fallback{padding:20px;color:#fee3aa}
+footer{margin-top:16px;padding-top:12px;border-top:1px solid #30405b;gap:14px}
+footer p{margin:0}
+footer a{margin-left:10px}
+@media(max-width:1000px){
+header{align-items:start;flex-direction:column;gap:14px}
+video{height:min(67vw,calc(100dvh - 340px));min-height:200px}
+button{padding:7px 10px;font-size:14px}
+#hint{flex-basis:100%}
+}
+@media(max-width:550px){
+header{gap:10px}
+nav{gap:4px}
+nav button{font-size:13px;padding:7px 6px}
+.timeline{gap:7px}
+#time{display:none}
+.stepper,.rates{justify-content:center;width:100%}
+.toolbar{gap:8px}
+#hint{display:none}
+footer{font-size:13px}
+footer a{margin-left:0;margin-right:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span>AMADEUS</span>动作回放</h1>
+<nav aria-label="选择动作">
+<button type="button" data-file="../avatar/kurisu2d/preview/Hips-motion.mp4" data-rate="30"
+  data-description="直立叉腰，半身与全身同步。两套衣服依次播放。">叉腰</button>
+<button type="button" data-file="test-output/movement-review/Walk-and-stance.mp4" data-rate="30"
+  data-description="转身、走动、停步叉腰、走回原位。右侧跟随同一帧的上半身。">走动与叉腰</button>
+<button type="button" data-file="test-output/movement-review/Midstep.mp4" data-rate="30"
+  data-description="走到一半收到叉腰指令，先收步转正，再抬手。">中途停步</button>
+<button type="button" data-file="../avatar/kurisu2d/preview/Stroll.mp4" data-rate="30"
+  data-description="白大褂和经典常服使用相同的步态时钟。">换装对照</button>
+<button type="button" data-file="../avatar/kurisu2d/preview/Turn-normal.mp4" data-rate="60"
+  data-description="摇头时观察鼻尖、眼睛和两侧头发相对领口的移动。">摇头</button>
+</nav>
+</header>
+<section aria-label="回放控制">
+<figure>
+<video id="player" muted playsinline loop preload="auto" aria-label="动作回放"></video>
+<div hidden id="fallback">当前浏览器无法解码此视频。可用下方的「打开视频」在系统播放器中查看。</div>
+</figure>
+<div class="timeline">
+<button id="play" type="button" aria-keyshortcuts="Space">播放</button>
+<input id="position" type="range" min="0" step="1" value="0" aria-label="拖动查看指定帧">
+<span id="time">0:00 / 0:00</span>
+<button type="button" id="expand">全屏</button>
+</div>
+<div class="toolbar">
+<div class="stepper" aria-label="逐帧查看">
+<button type="button" id="before" aria-keyshortcuts="ArrowLeft">‹ 上一帧</button>
+<output id="counter" aria-live="off">—</output>
+<button type="button" id="after" aria-keyshortcuts="ArrowRight">下一帧 ›</button>
+</div>
+<div class="rates" aria-label="回放速度">
+<button type="button" data-speed=".25">0.25×</button>
+<button type="button" data-speed=".5">0.5×</button>
+<button type="button" data-speed="1" aria-pressed="true">原速</button>
+</div>
+<span id="hint">空格播放或暂停，← → 逐帧查看</span>
+</div>
+</section>
+<footer>
+<p id="description" aria-live="polite"></p>
+<div><a id="file" href="../avatar/kurisu2d/preview/Hips-motion.mp4">打开视频</a>
+<a href="../avatar/kurisu2d/acting.html">亲自试动作</a></div>
+</footer>
+</main>
+<script>
+'use strict';
+const select=s=>document.querySelector(s);
+const video=select('#player'),buttons=[...document.querySelectorAll('[data-file]')];
+const rates=[...document.querySelectorAll('[data-speed]')];
+const position=select('#position');
+let fps=30,rate=1,tick=0;
+const count=()=>Math.round(video.duration*fps);
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function display(){
+  const ready=Number.isFinite(video.duration)&&video.duration>0;
+  select('#play').textContent=video.paused?'播放':'暂停';
+  select('#before').disabled=select('#after').disabled=position.disabled=!ready;
+  const total=ready?count():1;
+  const frame=ready?Math.min(total-1,Math.floor(video.currentTime*fps+.001)):0;
+  select('#counter').value=ready?frame+1+' / '+total:'—';
+  position.max=total-1;position.value=frame;
+  position.setAttribute('aria-valuetext','第 '+(frame+1)+' 帧，共 '+total+' 帧');
+  select('#time').textContent=ready?clock(video.currentTime)+' / '+clock(video.duration):'0:00 / 0:00';
+}
+function draw(){
+  display();
+  if(!video.paused)tick=requestAnimationFrame(draw);
+}
+video.addEventListener('play',()=>{cancelAnimationFrame(tick);draw()});
+video.addEventListener('pause',()=>{cancelAnimationFrame(tick);display()});
+video.addEventListener('seeked',display);
+video.addEventListener('loadedmetadata',()=>{video.playbackRate=rate;display()});
+video.addEventListener('error',()=>{select('#fallback').hidden=false;display()});
+function load(button){
+  const play=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
+  select('#fallback').hidden=true;
+  select('#description').textContent=button.dataset.description;
+  fps=Number(button.dataset.rate);
+  select('#file').href=video.src=button.dataset.file;
+  video.setAttribute('aria-label',button.textContent);
+  video.defaultPlaybackRate=rate;
+  display();
+  if(play)video.play().catch(()=>{});
+}
+function seek(i){
+  if(!Number.isFinite(video.duration))return;
+  video.pause();
+  video.currentTime=(Math.max(0,Math.min(count()-1,i))+.2)/fps;
+  display();
+}
+const step=n=>seek(Math.floor(video.currentTime*fps+.001)+n);
+const toggle=()=>{if(video.paused)video.play().catch(()=>{});else video.pause()};
+position.addEventListener('input',()=>seek(position.valueAsNumber));
+select('#play').onclick=video.onclick=toggle;
+const panel=select('section');
+select('#expand').hidden=!document.fullscreenEnabled;
+select('#expand').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await panel.requestFullscreen();
+  }catch{select('#expand').hidden=true}
+};
+document.addEventListener('fullscreenchange',()=>{select('#expand').textContent=document.fullscreenElement?'退出全屏':'全屏'});
+buttons.forEach(b=>b.addEventListener('click',()=>load(b)));
+rates.forEach(b=>b.addEventListener('click',()=>{
+  rate=video.playbackRate=Number(b.dataset.speed);
+  for(const item of rates)item.setAttribute('aria-pressed',String(item===b));
+}));
+select('#before').onclick=()=>step(-1);
+select('#after').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.target===position)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();step(e.key==='ArrowLeft'?-1:1);
+  }else if(e.code==='Space'&&!e.target.closest('button,a')){
+    e.preventDefault();toggle();
+  }
+});
+load(buttons[0]);
+</script>
+</body>
+</html>

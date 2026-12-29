@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./acting-preview.css">
+  <script defer src="./bundle.js"></script>
+  <script defer src="./acting-preview.js"></script>
+  <title>Amadeus · 红莉栖动作与表情</title>
+</head>
+<body data-state="idle" data-action="none" data-pickup="clear" data-motion="home" data-walk="false">
+  <article>
+    <header>
+      <div>
+        <span class="wordmark">AMADEUS</span>
+        <h1>牧濑红莉栖</h1>
+      </div>
+      <span id="scene" aria-live="polite">准备中</span>
+    </header>
+    <div class="stage">
+      <main aria-label="动作预览">
+        <canvas id="field" aria-hidden="true"></canvas>
+        <canvas id="tile" aria-hidden="true" hidden></canvas>
+        <canvas id="actor" role="img" aria-label="牧濑红莉栖"></canvas>
+        <p id="error" role="alert" hidden>立绘载入失败，请检查本地素材包。</p>
+      </main>
+    </div>
+    <footer>
+      <span>轻点头发、脸颊或肩膀，看看她的反应。</span>
+      <div id="caption" dir="auto" aria-live="polite" hidden></div>
+    </footer>
+  </article>
+  <aside aria-label="预览控制">
+    <div class="heading">
+      <h2>动作与表情</h2>
+      <button id="rest" type="button" title="回到待机（Esc）">回到待机</button>
+    </div>
+    <button id="play" type="button" aria-pressed="false" disabled>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path class="play" d="M5 3L17 10L5 17Z"/>
+        <path class="pause" d="M4 3H8V17H4ZM12 3H16V17H12Z"/>
+      </svg>
+      <span>自动演示</span>
+    </button>
+    <section class="options" aria-label="衣装和视角">
+      <div class="option" role="group" aria-labelledby="dress-title">
+        <span id="dress-title">衣装</span>
+        <div class="segment">
+          <button type="button" data-outfit="lab" aria-pressed="true">白大褂</button>
+          <button type="button" data-outfit="classic" aria-pressed="false">经典常服</button>
+        </div>
+      </div>
+      <div class="option" role="group" aria-labelledby="lens-title">
+        <span id="lens-title">视角</span>
+        <div class="segment">
+          <button type="button" data-camera="front" aria-pressed="true">半身</button>
+          <button type="button" data-camera="full" aria-pressed="false">全身</button>
+          <button type="button" data-camera="folded" aria-pressed="false">抱臂</button>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="actions-title">
+      <h3 id="actions-title">动作</h3>
+      <div id="gestures" class="buttons"></div>
+    </section>
+    <section aria-labelledby="tones-title">
+      <h3 id="tones-title">台词语气</h3>
+      <div id="tones" class="buttons"></div>
+    </section>
+    <small>离线预览 · 不会发送消息或调用模型</small>
+  </aside>
+</body>
+</html>

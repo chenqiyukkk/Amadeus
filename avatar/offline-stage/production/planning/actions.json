@@ -1,0 +1,290 @@
+[
+  {
+    "group": "问候",
+    "id": "wave",
+    "label": "挥手",
+    "seconds": 1.8
+  },
+  {
+    "group": "回应",
+    "id": "nod",
+    "label": "点头",
+    "seconds": 1.25
+  },
+  {
+    "group": "回应",
+    "id": "wink",
+    "label": "眨单眼",
+    "seconds": 1.15
+  },
+  {
+    "group": "课堂",
+    "id": "raise_hand",
+    "label": "举手",
+    "seconds": 1.6
+  },
+  {
+    "group": "课堂",
+    "id": "explain",
+    "label": "摊掌讲解",
+    "seconds": 2.25
+  },
+  {
+    "group": "思考",
+    "id": "ponder",
+    "label": "托腮思考",
+    "seconds": 2.5
+  },
+  {
+    "group": "回应",
+    "id": "shake_head",
+    "label": "摇头",
+    "seconds": 1.55
+  },
+  {
+    "group": "回应",
+    "id": "shrug",
+    "label": "耸肩",
+    "seconds": 1.8
+  },
+  {
+    "group": "神态",
+    "id": "hands_on_hips",
+    "label": "叉腰",
+    "seconds": 2.2
+  },
+  {
+    "group": "鼓励",
+    "id": "cheer",
+    "label": "加油",
+    "seconds": 1.8
+  },
+  {
+    "group": "问候",
+    "id": "bow",
+    "label": "鞠躬",
+    "seconds": 2
+  },
+  {
+    "group": "问候",
+    "id": "salute",
+    "label": "敬礼",
+    "seconds": 1.75
+  },
+  {
+    "group": "鼓励",
+    "id": "peace",
+    "label": "比耶",
+    "seconds": 1.7
+  },
+  {
+    "group": "鼓励",
+    "id": "thumbs_up",
+    "label": "点赞",
+    "seconds": 1.65
+  },
+  {
+    "group": "鼓励",
+    "id": "heart",
+    "label": "双手比心",
+    "seconds": 2.25
+  },
+  {
+    "group": "鼓励",
+    "id": "clap",
+    "label": "鼓掌",
+    "seconds": 2.2
+  },
+  {
+    "group": "鼓励",
+    "id": "high_five",
+    "label": "击掌",
+    "seconds": 1.6
+  },
+  {
+    "group": "回应",
+    "id": "shush",
+    "label": "嘘",
+    "seconds": 1.8
+  },
+  {
+    "group": "神态",
+    "id": "facepalm",
+    "label": "扶额",
+    "seconds": 2
+  },
+  {
+    "group": "神态",
+    "id": "cross_arms",
+    "label": "抱臂",
+    "seconds": 2.25
+  },
+  {
+    "group": "日常",
+    "id": "stretch",
+    "label": "伸懒腰",
+    "seconds": 2.7
+  },
+  {
+    "group": "日常",
+    "id": "yawn",
+    "label": "打哈欠",
+    "seconds": 2.65
+  },
+  {
+    "group": "日常",
+    "id": "rub_eye",
+    "label": "揉眼睛",
+    "seconds": 2.4
+  },
+  {
+    "group": "日常",
+    "id": "fix_hair",
+    "label": "整理刘海",
+    "seconds": 2.1
+  },
+  {
+    "group": "日常",
+    "id": "adjust_tie",
+    "label": "整理领带",
+    "seconds": 2
+  },
+  {
+    "group": "日常",
+    "id": "check_time",
+    "label": "看手腕",
+    "seconds": 2
+  },
+  {
+    "group": "观察",
+    "id": "look_left",
+    "label": "向左看",
+    "seconds": 1.8
+  },
+  {
+    "group": "观察",
+    "id": "look_right",
+    "label": "向右看",
+    "seconds": 1.8
+  },
+  {
+    "group": "观察",
+    "id": "listen",
+    "label": "侧耳倾听",
+    "seconds": 2.05
+  },
+  {
+    "group": "观察",
+    "id": "tilt_head",
+    "label": "歪头",
+    "seconds": 1.7
+  },
+  {
+    "group": "指引",
+    "id": "point_left",
+    "label": "指左边",
+    "seconds": 1.9
+  },
+  {
+    "group": "指引",
+    "id": "point_right",
+    "label": "指右边",
+    "seconds": 1.9
+  },
+  {
+    "group": "指引",
+    "id": "point_up",
+    "label": "指上方",
+    "seconds": 1.7
+  },
+  {
+    "group": "指引",
+    "id": "point_down",
+    "label": "指下方",
+    "seconds": 1.7
+  },
+  {
+    "group": "思考",
+    "id": "idea",
+    "label": "灵光一闪",
+    "seconds": 1.8
+  },
+  {
+    "group": "指引",
+    "id": "beckon",
+    "label": "招手过来",
+    "seconds": 2.15
+  },
+  {
+    "group": "指引",
+    "id": "stop_palm",
+    "label": "示意停下",
+    "seconds": 1.6
+  },
+  {
+    "group": "课堂",
+    "id": "present",
+    "label": "双手展示",
+    "seconds": 2.2
+  },
+  {
+    "group": "问候",
+    "id": "apologize",
+    "label": "双手合十",
+    "seconds": 2
+  },
+  {
+    "group": "神态",
+    "id": "surprised",
+    "label": "吓一跳",
+    "seconds": 1.5
+  },
+  {
+    "group": "神态",
+    "id": "laugh",
+    "label": "掩嘴笑",
+    "seconds": 2.2
+  },
+  {
+    "group": "神态",
+    "id": "blush",
+    "label": "捂脸害羞",
+    "seconds": 2.35
+  },
+  {
+    "group": "神态",
+    "id": "sigh",
+    "label": "叹气",
+    "seconds": 2.2
+  },
+  {
+    "group": "鼓励",
+    "id": "victory",
+    "label": "双臂欢呼",
+    "seconds": 2.1
+  },
+  {
+    "group": "律动",
+    "id": "balance",
+    "label": "张臂平衡",
+    "seconds": 2.45
+  },
+  {
+    "group": "律动",
+    "id": "dance",
+    "label": "轻快舞步",
+    "seconds": 3.6
+  },
+  {
+    "group": "问候",
+    "id": "welcome",
+    "label": "欢迎",
+    "seconds": 2.2
+  },
+  {
+    "group": "问候",
+    "id": "farewell",
+    "label": "挥手道别",
+    "seconds": 2.25
+  }
+]

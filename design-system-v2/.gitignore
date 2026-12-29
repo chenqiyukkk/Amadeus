@@ -1,0 +1,5 @@
+.work/
+proof/*.png
+*.exe
+*.dll
+*.pdb

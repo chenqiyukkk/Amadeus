@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x1=".15" x2=".93" y2=".86">
+      <stop stop-color="#8cabbf"/><stop offset=".38" stop-color="#c0d6e6"/><stop offset=".72" stop-color="#dce3ea"/><stop offset="1" stop-color="#a5c4dc"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".62" cy=".31" r=".53">
+      <stop stop-color="#fff6e9"/><stop offset=".45" stop-color="#f1f6fb" stop-opacity=".65"/><stop offset="1" stop-color="#f5faff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arc" x1=".17" x2=".7" y1="1" y2="0">
+      <stop stop-color="#c1e4f3"/><stop offset=".42" stop-color="#779fc1"/><stop offset=".72" stop-color="#a6c8dc"/><stop offset="1" stop-color="#eef9ff"/>
+    </linearGradient>
+    <linearGradient id="lip" x1=".04" x2=".48" y1=".34" y2=".8">
+      <stop stop-color="#d8ebf4"/><stop offset=".46" stop-color="#b6d6ec"/><stop offset="1" stop-color="#79a3ca"/>
+    </linearGradient>
+    <linearGradient id="bank" x1=".3" x2=".9" y1=".15" y2="1">
+      <stop stop-color="#f1fcff"/><stop offset=".4" stop-color="#abc9e2"/><stop offset=".7" stop-color="#8cb0cf"/><stop offset="1" stop-color="#6891b6"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".3" x2=".65" y1=".11" y2="1">
+      <stop stop-color="#fff"/><stop offset=".34" stop-color="#dbe8f1"/><stop offset="1" stop-color="#8eb3d6"/>
+    </linearGradient>
+    <linearGradient id="sea" x1=".3" x2=".9" y1="0" y2=".4">
+      <stop stop-color="#badce9"/><stop offset=".6" stop-color="#81a8c8"/><stop offset="1" stop-color="#b0d1e9"/>
+    </linearGradient>
+    <filter id="f"><feGaussianBlur stdDeviation="32"/></filter>
+    <filter id="s"><feGaussianBlur stdDeviation="8"/></filter>
+    <pattern id="grain" width="170" height="170" patternUnits="userSpaceOnUse">
+      <rect width="170" height="170" filter="url(#noise)"/>
+    </pattern>
+    <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".91" numOctaves="3" stitchTiles="stitch"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V1000H0Z"/>
+  <path fill="url(#sun)" d="M0 0H1600V1000H0Z"/>
+  <path fill="#f6f4f4" opacity=".6" filter="url(#f)" d="M-80 889C320 823 699 31 1227-37L361-93-82 21Z"/>
+  <path fill="url(#arc)" d="M-5 741C423 606 524 99 1083-8H-5Z"/>
+  <path fill="#f3fbff" opacity=".5" filter="url(#f)" d="M-56 372C322 553 363 52 741-42H-56Z"/>
+  <path fill="url(#lip)" d="M-5 669C468 503 330 107 988-5H-5Z"/>
+  <path fill="url(#arc)" opacity=".58" d="M-5 393C309 492 362 123 727-6H-5Z"/>
+  <path fill="none" stroke="#ffffff88" stroke-width="2" d="M-5 669C468 503 330 107 988-5"/>
+  <path fill="none" filter="url(#s)" stroke="#fff" stroke-opacity=".33" stroke-width="14" d="M-5 663C468 498 330 102 988-9"/>
+  <path fill="#fffbfc" filter="url(#f)" opacity=".69" d="M-64 916C534 757 948 753 1650 74V1065H-64Z"/>
+  <path fill="url(#glass)" d="M-5 928C591 759 1124 805 1608 34V1010H-5Z"/>
+  <path fill="url(#bank)" d="M-5 929C561 701 1250 926 1608 243V1010H-5Z"/>
+  <path fill="#789ec3" filter="url(#f)" opacity=".47" d="M483 1016C900 824 1286 860 1664 248L1650 1050Z"/>
+  <path fill="url(#sea)" d="M-5 844C420 649 1158 1179 1608 389V1010H-5Z"/>
+  <path fill="none" stroke="#ffffffaa" d="M-5 844C420 649 1158 1179 1608 389"/>
+  <path fill="url(#glass)" opacity=".65" d="M-5 856C410 660 1117 1233 1608 461V1010H-5Z"/>
+  <path fill="url(#bank)" opacity=".72" d="M-5 767C455 669 797 1148 1608 730V1010H-5Z"/>
+  <path fill="url(#grain)" opacity=".072" d="M0 0H1600V1000H0Z"/>
+</svg>

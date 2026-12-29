@@ -1,0 +1,5 @@
+.cache/
+bin/
+test-output/
+.local/
+actions-*.log

@@ -1,0 +1,6 @@
+# Personal reference files and recordings of the private avatar stay local.
+assets/*.png
+assets/*.webp
+assets/private/
+preview/
+node_modules/

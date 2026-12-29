@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>本地朗读 · Amadeus</title>
+<style>
+  :root{--ink:#272734;--muted:#686874;--line:#e5e2dd;--rust:#9e4329;--paper:#fffefa;--peach:#ffc49e}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);min-height:100vh;background:radial-gradient(ellipse at 80% -24%,#ffe3cb,transparent 60%),#f3f1ed;font:15px/1.6 "Microsoft YaHei UI","PingFang SC","Yu Gothic UI",sans-serif}
+  main{width:min(838px,92%);margin:auto;padding:clamp(20px,5vh,58px) 0 30px}
+  header,.row,.controls,.playback,.state,.examples,.logo,.local,.counter,button,.modes{display:flex;align-items:center;gap:10px}
+  header,.row,.playback{justify-content:space-between}
+  header{border-bottom:1px solid #d9d4ce;padding-bottom:18px}
+  .logo{font:700 14px/1.3 Consolas,monospace;letter-spacing:.15em}
+  .logo svg{color:var(--rust)}
+  .local{color:#425f52;font-size:13px;gap:7px}
+  .local::before{content:"";height:7px;width:7px;background:#51816b;border-radius:50%}
+  h1{margin:clamp(20px,4vh,40px) 0 5px;font:600 clamp(30px,5vw,42px)/1.25 "Songti SC","SimSun",serif;letter-spacing:.035em}
+  h1 span{font:500 14px/1.5 "Microsoft YaHei UI",sans-serif;letter-spacing:0;color:var(--rust);vertical-align:middle;white-space:nowrap;margin-left:10px}
+  p{color:var(--muted);margin:0}
+  .engine{margin-top:18px;gap:14px;flex-wrap:wrap}
+  .engine>div{flex:1;min-width:210px}
+  #model{font-size:14px;display:flex;align-items:center;gap:8px}
+  #model::before{content:"";width:8px;height:8px;border-radius:50%;background:#a0794e}
+  #model[data-state="ready"]::before{background:#43816a}
+  #model[data-state="failed"]::before{background:#b14332}
+  #model[data-state="paused"]::before{background:#7d7785}
+  #modelDetail{font-size:13px}
+  #modelDetail.warning{color:#9f3829}
+  .engine button{font-size:14px;border:1px solid #d7cdc3;background:#fffefa9c}
+  .engine button:enabled:hover{background:var(--paper)}
+  .engine #resume{color:#fff;background:#425f52;border-color:#425f52}
+  .engine #resume:enabled:hover{background:#315044}
+  [hidden]{display:none!important}
+  .panel{margin:14px 0 16px;border:1px solid #dedbd6;background:var(--paper);border-radius:22px;overflow:hidden;box-shadow:0 18px 42px #48352a0e,0 2px 5px #48352a06}
+  .editor{padding:20px clamp(16px,3.2vw,28px) 16px}
+  .heading{font-weight:600;font-size:16px}
+  button{cursor:pointer;justify-content:center;color:inherit;background:none;border:0;border-radius:9px;font:inherit;white-space:nowrap;padding:8px 12px;touch-action:manipulation;transition:background .15s}
+  button:disabled{opacity:.45;cursor:default}
+  button:focus-visible,.modes input:focus-visible+span{outline:3px solid #d27042;outline-offset:3px}
+  .modes{background:#efeeeb;border-radius:11px;padding:4px;gap:1px;font-size:14px}
+  .modes label{position:relative;cursor:pointer}
+  .modes input{position:absolute;opacity:0;width:1px;height:1px}
+  .modes span{display:block;padding:5px 15px;border-radius:8px;color:var(--muted)}
+  .modes input:checked+span{background:var(--paper);box-shadow:0 1px 4px #29243419;color:var(--ink);font-weight:600}
+  .modes input:disabled+span{opacity:.65;cursor:default}
+  textarea{display:block;width:100%;height:clamp(150px,25vh,245px);margin:14px 0 6px;resize:vertical;min-height:105px;background:none;border:0;border-top:1px solid var(--line);outline:0;padding:18px 1px 8px;color:var(--ink);caret-color:var(--rust);font:400 clamp(18px,2.6vw,22px)/1.85 "Microsoft YaHei UI","Yu Gothic UI",sans-serif}
+  textarea:focus{border-color:#cd805b}
+  textarea::placeholder{color:#85838b;font-size:17px}
+  .utility,.counter{font-size:13px;color:var(--muted)}
+  .utility{flex-wrap:wrap;gap:6px}
+  .examples{gap:6px;flex-wrap:wrap}
+  .examples button{color:var(--rust);background:#faf0e8;padding:6px 10px}
+  .examples button:enabled:hover{background:#f8dfcd}
+  #clear{padding:6px}
+  #clear:enabled:hover{background:#f1eee9}
+  #count{font:14px Consolas,monospace}
+  #count.over{color:#ab3026;font-weight:700}
+  .playback{background:#262735;color:#fffaf5;padding:22px clamp(16px,3vw,28px);gap:16px}
+  .controls{gap:8px}
+  .controls button{min-height:46px;background:#414251;gap:7px;padding:10px 15px}
+  .controls button:enabled:hover{background:#525465}
+  #play{background:var(--peach);color:#402c27;font-weight:600;padding:10px 23px}
+  #play:enabled:hover{background:#ffdabf}
+  .state{min-width:0;gap:14px}
+  #status{font-size:15px;font-weight:600;line-height:1.5}
+  #detail{color:#c8c8d3;font-size:13px;line-height:1.55;margin-top:4px}
+  #status.error{color:#ffb5a0}
+  .bars{display:flex;align-items:center;gap:3px;height:36px;flex-shrink:0;color:var(--peach)}
+  .bars i{width:3px;height:6px;background:currentColor;border-radius:3px}
+  .bars i:nth-child(2n){height:17px;animation-delay:-.33s}
+  .bars i:nth-child(3n){height:28px;animation-delay:-.18s}
+  .bars i:nth-child(5){height:21px;animation-delay:-.5s}
+  .active i{animation:pulse .72s ease-in-out infinite alternate}
+  @keyframes pulse{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+  .hint{font-size:13px;line-height:1.8;padding:0 5px}
+  .hint strong{color:var(--rust);font-weight:500}
+  @media(max-width:680px){
+    main{width:94%;padding-top:18px}
+    header{padding:0 4px 14px}
+    h1,p{margin-left:4px}
+    .logo{gap:6px;letter-spacing:.09em;font-size:13px}
+    .local{font-size:12px}
+    .engine{margin:15px 4px 0;gap:8px}
+    .engine>div{min-width:170px}
+    .engine p{margin-left:0}
+    .engine button{flex:1 0 auto}
+    .panel{margin-top:16px;border-radius:17px}
+    .modes span{padding:6px 10px}
+    .editor{padding:15px}
+    .playback{align-items:stretch;flex-direction:column;padding:18px 15px 16px}
+    .controls button,#play{flex:1;padding:10px 6px}
+    .counter{margin-left:auto}
+    .hint{margin-left:0}
+  }
+  @media(max-width:360px){.heading{font-size:14px}.modes span{padding:6px 7px}.examples{gap:4px}.examples button{padding:6px}}
+  @media(prefers-reduced-motion:reduce){.active i{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo"><svg width="30" height="25" viewBox="0 0 30 25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4" aria-hidden="true"><path d="M2 12v2m5-7v12M12 2v21m5-16v11m5-14v16m5-10v5"/></svg>AMADEUS</div>
+    <div class="local">本机合成 · 无需云端</div>
+  </header>
+  <h1>本地朗读<span>红莉栖（A）· 私人合成</span></h1>
+  <p>输入中文或日语，点「朗读」后按段接续播放。</p>
+  <section class="engine row" aria-label="本机语音模型">
+    <div role="status" aria-live="polite">
+      <strong id="model">正在检查语音模型</strong>
+      <p id="modelDetail">可以直接输入并朗读。</p>
+    </div>
+    <button id="pause" type="button">游戏模式 · 暂停并释放显存</button>
+    <button id="resume" type="button" hidden>恢复朗读</button>
+  </section>
+  <section class="panel" aria-label="朗读控制台">
+    <div class="editor">
+      <div class="row">
+        <label class="heading" for="text">朗读内容</label>
+        <div class="modes" role="radiogroup" aria-label="朗读语言">
+          <label><input type="radio" name="language" value="auto" checked><span>自动</span></label>
+          <label><input type="radio" name="language" value="zh-CN"><span>中文</span></label>
+          <label><input type="radio" name="language" value="ja-JP"><span>日语</span></label>
+        </div>
+      </div>
+      <textarea id="text" placeholder="在这里写下想听的话……" rows="6" autocomplete="off" spellcheck="false" aria-describedby="guide count"></textarea>
+      <div class="row utility">
+        <div class="examples">
+          <span>填入示例</span>
+          <button id="zh" type="button">中文问候</button>
+          <button id="ja" type="button">日语问候</button>
+        </div>
+        <div class="counter"><span id="count">0 / 240</span><button id="clear" type="button" disabled>清空</button></div>
+      </div>
+    </div>
+    <div class="playback">
+      <div class="state">
+        <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <div id="status">等待输入</div>
+          <div id="detail">也可以先试试已缓存的问候语。</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="play" type="button" disabled><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1.5 15 8 3 14.5Z"/></svg>朗读</button>
+        <button id="stop" type="button" disabled><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2"/></svg>停止</button>
+        <button id="replay" type="button" disabled><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3v5h5M2.5 8a6.5 6.5 0 1 1 1.4 5"/></svg>重播</button>
+      </div>
+    </div>
+  </section>
+  <p class="hint" id="guide"><strong>问候示例可直接播放。</strong>自动模式遇到假名按日语读，否则按中文读。纯汉字日语请手选「日语」。</p>
+  <p class="hint">每次 1–240 字，不支持纯西文行、代码或文件路径。近期合成的音频仅暂存在本机内存，暂停时清除，不写入磁盘。</p>
+  <noscript>朗读需要启用 JavaScript。</noscript>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const input = $("text"), modes = [...document.querySelectorAll('input[name="language"]')];
+const examples = {
+  zh: ["zh-CN", "你好，我是牧濑红莉栖。今天又冒出什么新假设了？"],
+  ja: ["ja-JP", "こんにちは、牧瀬紅莉栖よ。今日はどんな仮説を思いついたの？"]
+};
+const messages = {
+  invalid_text: "请输入 1–240 个字符。",
+  invalid_language: "请选择自动、中文或日语。",
+  unsupported_text: "请只输入中日文，去掉纯西文行、代码和路径。",
+  busy: "本机语音服务正忙，请稍后重试。",
+  paused: "请点「恢复朗读」后再试。",
+  timeout: "合成等待超时，请稍后重试或缩短文字。",
+  unavailable: "本机语音引擎暂不可用，请检查服务状态。",
+  connection: "未连上本机服务。请双击 Start-Read-Aloud.cmd 重新打开。",
+  stream: "语音数据不完整，已停止播放。请重试。",
+  playback: "浏览器无法播放音频。请检查声音权限和输出设备，再点朗读。",
+  decode: "浏览器无法解码这段语音，请检查本机音频格式。"
+};
+let current = null, previous = null;
+const modelStates = {
+  cold: ["模型未加载", "可以直接点朗读，首次加载可能需要 1–2 分钟。"],
+  loading: ["正在预热模型", "首次加载可能需要 1–2 分钟，现在就可以点朗读。"],
+  ready: ["语音模型已就绪", "近期读过的句子可直接从内存播放。"],
+  failed: ["模型加载失败", "可点朗读重试，或使用缓存的问候语。"],
+  paused: ["已暂停朗读", "临时音频已清除。点「恢复朗读」重新加载模型。"]
+};
+let model = "cold", game = false, changing = "", warning = "", firstInput = true;
+let checking = null, lastWarm = -Infinity, pollTimer, renewTimer;
+const pausedHint = () => game ? "全屏游戏期间暂停朗读。退出后会自动检查状态。" : messages.paused;
+const language = () => modes.find(item => item.checked).value;
+const lengthOf = text => Array.from(text).length;
+const nameOf = lang => lang === "ja-JP" ? "日语" : "中文";
+function status(title, detail, error = false) {
+  $("status").textContent = title;
+  $("status").classList.toggle("error", error);
+  $("detail").textContent = detail;
+  document.querySelector(".bars").classList.toggle("active", !!current);
+}
+function controls() {
+  const busy = !!current, count = lengthOf(input.value.trim());
+  input.readOnly = busy;
+  for (const option of modes) option.disabled = busy;
+  $("zh").disabled = $("ja").disabled = busy;
+  $("clear").disabled = !input.value;
+  const blocked = model === "paused" || !!changing;
+  $("play").disabled = blocked || busy || !count || count > 240;
+  $("stop").disabled = !busy;
+  $("replay").disabled = blocked || busy || !previous;
+  $("count").textContent = count + " / 240";
+  $("count").classList.toggle("over", count > 240);
+  input.setAttribute("aria-invalid", String(count > 240));
+}
+function edit() {
+  previous = null;
+  controls();
+  const text = input.value.trim(), mode = language();
+  if (model === "paused") return status("朗读已暂停", pausedHint());
+  if (!text) return status("等待输入", "也可以先试试已缓存的问候语。");
+  if (lengthOf(text) > 240) return status("文字过长", messages.invalid_text, true);
+  const detected = /[ぁ-ゖァ-ヺｦ-ﾝ]/u.test(text) ? "ja-JP" : "zh-CN";
+  status("可以朗读", mode === "auto" ? "自动识别 · " + nameOf(detected) : "朗读语言 · " + nameOf(mode));
+}
+function end(run, title, detail, error = false) {
+  if (!run || run !== current) return;
+  current = null;
+  run.controller.abort();
+  clearTimeout(run.watchdog);
+  for (const source of run.nodes) {
+    source.onended = null;
+    try { source.stop(); } catch {}
+    source.disconnect();
+  }
+  run.nodes.clear();
+  if (run.ctx) {
+    run.ctx.onstatechange = null;
+    run.ctx.close().catch(() => {});
+  }
+  controls();
+  status(title, detail, error);
+}
+function cancel() {
+  end(current, "已停止", "当前请求和排队的音频均已取消。");
+}
+function renderModel() {
+  const [title, detail] = game
+    ? ["全屏游戏 · 已自动暂停", "已释放显存并清除临时音频，退出全屏后解除游戏暂停。"]
+    : modelStates[model];
+  const label = changing === "pause" ? "正在暂停并释放显存…" : changing ? "正在恢复朗读…" : title;
+  if ($("model").textContent !== label) $("model").textContent = label;
+  if ($("modelDetail").textContent !== (warning || detail)) $("modelDetail").textContent = warning || detail;
+  $("model").dataset.state = model;
+  $("modelDetail").classList.toggle("warning", !!warning);
+  $("pause").hidden = model === "paused";
+  $("resume").hidden = model !== "paused";
+  $("pause").disabled = !!changing;
+  $("resume").disabled = game || !!changing;
+}
+function syncModel(data) {
+  const paused = model === "paused", priorGame = game;
+  model = data.model;
+  game = model === "paused" && data.pause_reason === "game";
+  warning = "";
+  if (model === "paused" && (!paused || priorGame !== game)) {
+    cancel();
+    edit();
+  } else if (paused && model !== "paused") {
+    edit();
+  }
+  renderModel();
+}
+async function modelRequest(path, controller) {
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const options = {mode:"same-origin", credentials:"omit", cache:"no-store", redirect:"error", signal:controller.signal};
+    if (path !== "/health") {
+      options.method = "POST";
+      options.headers = {"Content-Type":"application/json"};
+      options.body = "{}";
+    }
+    const response = await fetch(path, options);
+    const data = await response.json();
+    if (response.status === 409 && data?.error === "paused") return {model:"paused", pause_reason:data.pause_reason};
+    if (!response.ok || !Object.prototype.hasOwnProperty.call(modelStates, data?.model)) throw fault("unavailable");
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function stopChecking() {
+  clearTimeout(pollTimer);
+  if (checking?.warm) lastWarm = -Infinity;
+  checking?.controller.abort();
+  checking = null;
+}
+function scheduleHealth(delay) {
+  clearTimeout(pollTimer);
+  if (changing || (document.hidden && !current)) return;
+  const fast = current || game || model === "loading" || model === "cold";
+  pollTimer = setTimeout(() => checkModel(false), delay ?? (fast ? 1200 : 3500));
+}
+async function checkModel(warm) {
+  if (changing || (document.hidden && (warm || !current))) return;
+  if (warm && (model === "paused" || performance.now() - lastWarm < 1800)) return;
+  if (checking && (!warm || checking.warm)) return;
+  // A warm response doubles as a status check. Discard superseded replies.
+  stopChecking();
+  const request = {warm, controller:new AbortController()};
+  checking = request;
+  if (warm) lastWarm = performance.now();
+  try {
+    const data = await modelRequest(warm ? "/v1/audio/warm" : "/health", request.controller);
+    if (checking !== request) return;
+    const released = model === "paused" && data.model === "cold";
+    syncModel(data);
+    if (released && !document.hidden) {
+      lastWarm = -Infinity;
+      checkModel(true);
+    }
+  } catch {
+    if (checking !== request) return;
+    warning = "暂时无法确认模型状态，正在重试。";
+    renderModel();
+  } finally {
+    if (checking === request) {
+      checking = null;
+      scheduleHealth(warning ? 3500 : undefined);
+    }
+  }
+}
+async function changeModel(action) {
+  if (changing || game || (action === "resume") !== (model === "paused")) return;
+  stopChecking();
+  changing = action;
+  warning = "";
+  if (action === "pause") {
+    previous = null;
+    cancel();
+  }
+  controls();
+  renderModel();
+  try {
+    const path = action === "pause" ? "/v1/audio/pause" : "/v1/audio/resume";
+    const data = await modelRequest(path, new AbortController());
+    syncModel(data);
+    if (!game && (action === "pause") !== (model === "paused")) throw fault("unavailable");
+  } catch {
+    warning = action === "pause" ? "未能确认暂停，请重试。" : "恢复失败，请重试。";
+  } finally {
+    changing = "";
+    renderModel();
+    controls();
+    scheduleHealth();
+  }
+}
+function visibility() {
+  clearInterval(renewTimer);
+  if (document.hidden) {
+    stopChecking();
+    if (current) scheduleHealth();
+    return;
+  }
+  scheduleHealth(500);
+  checkModel(model !== "paused");
+  renewTimer = setInterval(() => checkModel(true), 60000);
+}
+function enteredText() {
+  edit();
+  if (firstInput && input.value.trim()) {
+    firstInput = false;
+    checkModel(true);
+  }
+}
+function finish(run) {
+  if (current !== run) return;
+  if (run.done && !run.nodes.size) {
+    previous = run.segments;
+    end(run, "朗读完成", "共 " + previous.length + " 段 · 可直接重播");
+  } else if (run.nodes.size) {
+    const next = run.segments[run.played];
+    status(run.replay ? "正在重播" : "正在朗读",
+      "第 " + (run.played + 1) + " 段 · " + nameOf(next.language));
+  } else {
+    status("正在合成", "等待第 " + (run.played + 1) + " 段…");
+  }
+}
+function queue(run, segment) {
+  if (run !== current) return;
+  const node = run.ctx.createBufferSource();
+  node.buffer = segment.buffer;
+  node.connect(run.ctx.destination);
+  run.segments.push(segment);
+  run.nodes.add(node);
+  node.onended = () => {
+    if (run !== current) return;
+    run.nodes.delete(node);
+    node.disconnect();
+    run.played++;
+    finish(run);
+  };
+  const at = Math.max(run.until, run.ctx.currentTime + 0.025);
+  node.start(at);
+  run.until = at + node.buffer.duration;
+  finish(run);
+}
+function fault(code) {
+  return new Error(Object.prototype.hasOwnProperty.call(messages, code) ? code : "stream");
+}
+async function receive(run, line) {
+  let part;
+  try { part = JSON.parse(line); } catch { throw fault("stream"); }
+  if (part?.type === "error") throw fault(part.error);
+  if (part?.type === "done") {
+    if (!run.segments.length) throw fault("stream");
+    run.done = true;
+    clearTimeout(run.watchdog);
+    finish(run);
+    return;
+  }
+  if (part?.type !== "audio" || part.index !== run.segments.length ||
+      !["ja-JP","zh-CN"].includes(part.language) || typeof part.audio !== "string") throw fault("stream");
+  let buffer;
+  try {
+    const binary = atob(part.audio);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = binary.charCodeAt(i);
+    buffer = await run.ctx.decodeAudioData(bytes.buffer);
+  } catch { throw fault("decode"); }
+  if (current === run) queue(run, {language:part.language, buffer});
+}
+function watch(run) {
+  clearTimeout(run.watchdog);
+  run.watchdog = setTimeout(() => end(run, "朗读超时", messages.timeout, true), 180000);
+}
+async function stream(run, text, mode) {
+  if (!/^https?:$/.test(location.protocol)) throw fault("connection");
+  watch(run);
+  const response = await fetch("/v1/audio/speech", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text, language:mode, stream:true}),
+    cache:"no-store", credentials:"omit", mode:"same-origin", redirect:"error",
+    signal:run.controller.signal
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw fault(data?.error || "unavailable");
+  }
+  if (!response.body || !response.headers.get("Content-Type")?.toLowerCase().includes("application/x-ndjson")) {
+    throw fault("stream");
+  }
+  const reader = response.body.getReader(), decoder = new TextDecoder("utf-8");
+  let pending = "";
+  try {
+    while (current === run && !run.done) {
+      const {value, done} = await reader.read();
+      if (current !== run) return;
+      watch(run);
+      pending += decoder.decode(value, {stream:!done});
+      const lines = pending.split("\n");
+      pending = done ? "" : lines.pop();
+      for (const line of lines) {
+        if (current !== run || run.done) return;
+        if (line.trim()) await receive(run, line);
+      }
+      if (done && !run.done) throw fault("stream");
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+async function start(replay) {
+  if (current || changing || model === "paused" || (replay && !previous)) return;
+  const text = input.value.trim(), mode = language();
+  if (!text || lengthOf(text) > 240) return edit();
+  const run = {controller:new AbortController(), nodes:new Set(), segments:[], played:0, until:0, done:false, replay};
+  current = run;
+  scheduleHealth();
+  controls();
+  status("准备音频", "正在检查浏览器播放权限…");
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) throw fault("playback");
+    try {
+      run.ctx = new Audio();
+      run.watchdog = setTimeout(() => end(run, "无法播放", messages.playback, true), 5000);
+      await run.ctx.resume();
+      clearTimeout(run.watchdog);
+      if (current !== run) return;
+      if (run.ctx.state !== "running") throw fault("playback");
+    } catch { throw fault("playback"); }
+    run.ctx.onstatechange = () => {
+      if (current === run && run.ctx.state !== "running") end(run, "播放中断", messages.playback, true);
+    };
+    if (replay) {
+      for (const segment of previous) queue(run, segment);
+      run.done = true;
+      finish(run);
+    } else {
+      previous = null;
+      status("正在本机合成", "正在准备首段，首次加载通常较慢。");
+      await stream(run, text, mode);
+    }
+  } catch (err) {
+    if (current !== run) return;
+    const code = Object.prototype.hasOwnProperty.call(messages, err.message) ? err.message : "connection";
+    if (code === "paused") {
+      stopChecking();
+      syncModel({model:"paused"});
+      scheduleHealth(0);
+      return;
+    }
+    end(run, "未能完成朗读", messages[code], true);
+  }
+}
+input.addEventListener("input", enteredText);
+for (const option of modes) option.addEventListener("change", edit);
+for (const [id, [locale, value]] of Object.entries(examples)) {
+  $(id).addEventListener("click", () => {
+    if (current) return;
+    input.value = value;
+    modes.find(item => item.value === locale).checked = true;
+    enteredText();
+    input.focus();
+  });
+}
+$("clear").addEventListener("click", () => { cancel(); input.value = ""; edit(); input.focus(); });
+$("play").addEventListener("click", () => start(false));
+$("stop").addEventListener("click", cancel);
+$("replay").addEventListener("click", () => start(true));
+$("pause").addEventListener("click", () => changeModel("pause"));
+$("resume").addEventListener("click", () => changeModel("resume"));
+document.addEventListener("visibilitychange", visibility);
+window.addEventListener("pageshow", event => { if (event.persisted) visibility(); });
+window.addEventListener("pagehide", () => {
+  clearInterval(renewTimer);
+  stopChecking();
+  cancel();
+  input.value = "";
+  firstInput = true;
+  edit();
+});
+edit();
+visibility();
+</script>
+</body>
+</html>

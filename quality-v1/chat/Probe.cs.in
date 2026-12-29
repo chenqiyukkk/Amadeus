@@ -1,0 +1,320 @@
+// No WinForms, WebView, COM or native APIs. run.py inserts reviewed source fragments.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+
+/*CHATBOOK*/
+enum Keys { Escape, Enter }
+enum FormWindowState { Normal, Minimized }
+struct Message {}
+class Program { internal static bool NativeTest=false, Experience=false, Native=true; }
+class QuickPrompt {
+    /*CANCELS*/
+    public bool Composing;
+    public event EventHandler TextChanged;
+    string value="";
+    public string Text {
+        get {return value;}
+        set { if(this.value!=value){ this.value=value; if(TextChanged!=null)TextChanged(this,EventArgs.Empty); } }
+    }
+    public int FocusCalls, Clears;
+    public void Focus(){ FocusCalls++; }
+    void Clear(){ Text=""; }
+    void ClearUndo(){ Clears++; }
+    /*DISCARD*/
+}
+class FakeForm {
+    protected virtual bool ProcessCmdKey(ref Message msg,Keys key) { return false; }
+}
+partial class Card : FakeForm {
+    public bool Visible, Expanded, disposed, info;
+    int index;
+    public int Index { get {return index;} set {index=value;} }
+    public int Activations, Cancels;
+    public int DraftVersion;
+    public bool ContainsFocus=false;
+    public FormWindowState WindowState;
+    public Rectangle Bounds;
+    public QuickPrompt Draft=new QuickPrompt();
+    readonly ChatBook book;
+    bool hiding;
+    string voiceNote;
+    class Capture { public void Cancel(){} }
+    readonly Capture capture=new Capture();
+    event EventHandler Deactivate;
+    void dismiss(){ Cancels++; }
+    void Hide(){ Visible=false; Deactivate(this,EventArgs.Empty); }
+    void Show(){ Visible=true; }
+    void Activate(){ Activations++; }
+    void Render(){}
+    void SyncButtons(){}
+    public void Dispose(){ disposed=true; }
+    public Card(ChatBook b) {
+        book=b;
+        /*TEXTCHANGED*/
+        /*BLUR*/
+    }
+    public void LoseFocus(){ Deactivate(this,EventArgs.Empty); }
+    float ratio;
+    bool placing;
+    class FakeView { public Rectangle Bounds; }
+    readonly FakeView view=new FakeView();
+    static class SystemInformation { public static Rectangle VirtualScreen=Rectangle.Empty; }
+    Rectangle ClientRectangle {get{return new Rectangle(Point.Empty,Bounds.Size);}}
+    void RefreshScene(bool force){}
+    /*ROUND*/
+    /*PLACEMENT*/
+    /*REVEAL*/
+    /*PARK*/
+    /*CONCEAL*/
+    /*KEY*/
+    /*LATEST*/
+    public bool Escape(){
+        Message m=new Message();
+        return ProcessCmdKey(ref m,Keys.Escape);
+    }
+}
+partial class Host {
+    Card nativeChat;
+    Card retryCard;
+    string retryCardOwner;
+    /*MATCH*/
+    /*BEGINTRANSFER*/
+    /*COMMITTRANSFER*/
+    // Activation and position changes still flow through Place, never here.
+    void SyncInteraction() { if(covered || manual)nativeChat.Park(); }
+    ChatBook chatBook=new ChatBook();
+    bool chromeEnabled=true;
+    Rectangle work=new Rectangle(-1600,0,1600,952);
+    Rectangle nativeActor=new Rectangle(-900,150,200,586);
+    float scale=1;
+    // Requests made during the initial icon read are replayed by DesktopOrbit.
+    class FakeClock {public long ElapsedMilliseconds=100;}
+    partial class Visibility {public string Reason="icons-pending";}
+    FakeClock clock=new FakeClock();
+    Visibility desktopVisibility=new Visibility();
+    bool switching=false, covered=false, started=true, manual=false, chromeVisible=true;
+    bool sampledRaised=false, closed=false, pendingExplain, pendingWelcome=false;
+    object preferences=null;
+    long settingsUntil, chatUntil;
+    Rectangle composerCard;
+    int requests, settings;
+    void Queue(bool explain,bool deliberate) {
+        /*QUEUE*/
+    }
+    void ShowPreferences(bool welcome){ settings++; }
+    void ShowNativeChat(bool explain,bool deliberate) {
+        requests++;
+        nativeChat.Reveal(work,nativeActor,scale,explain,composerCard,deliberate);
+    }
+    /*RESUME*/
+    void CheckQueue(Rectangle rect) {
+        nativeChat=new Card(chatBook);
+        Queue(true,true);
+        Check(chatUntil==1300 && pendingExplain,"queue explicit intent");
+        clock.ElapsedMilliseconds+=350;
+        composerCard=Rectangle.Empty;
+        ResumeRequests(true);
+        Check(requests==0,"wait for placement");
+        composerCard=rect;
+        ResumeRequests(true);
+        ResumeRequests(true);
+        Check(requests==1 && nativeChat.info && nativeChat.Visible && chatUntil==0 &&
+              nativeChat.Activations==0 && nativeChat.Draft.FocusCalls==0,"delayed non-activating display");
+        nativeChat.Conceal();
+        Queue(false,true);
+        clock.ElapsedMilliseconds+=1201;
+        ResumeRequests(true);
+        Check(requests==1 && chatUntil==0 && !nativeChat.Visible,"expired request");
+        Queue(false,true);
+        covered=true;
+        ResumeRequests(false);
+        covered=false;
+        ResumeRequests(true);
+        Check(requests==1 && chatUntil==0,"covered request");
+        Queue(false,true);
+        settingsUntil=clock.ElapsedMilliseconds+300;
+        ResumeRequests(true);
+        Check(requests==1 && settings==1 && chatUntil==0,"settings priority");
+    }
+    int parkedVersion=-1,transitionId=0,restores=0;
+    void LogTiming(string step,int seq,string detail) {
+        Check(step=="restore" && detail==" sameDraft=True activated=False","restore instrumentation");
+        restores++;
+    }
+    static void Check(bool ok, string name){ if(!ok)throw new Exception(name); }
+    void Place(Rectangle composerCard) {
+        /*PLACE*/
+        /*SNAPSHOT*/
+    }
+    void Release(bool retainCard) {
+        /*RETAIN*/
+    }
+    void Shelf() {
+        /*SHELF*/
+    }
+    public void Test() {
+        for(int i=0;i<34;i++){
+            chatBook.Ask(i.ToString(),"mock");
+            chatBook.Ask("extra","mock");
+            chatBook.Finish("done","mock");
+        }
+        Check(chatBook.Items.Count==32 && chatBook.Items[0].Question=="2" && !chatBook.Pending,"history cap and serial pending");
+        Card original=nativeChat=new Card(chatBook);
+        var rect=new Rectangle(-640,300,438,304);
+        nativeChat.Reveal(work,nativeActor,scale,false,rect,true);
+        Check(original.Index==31 && original.Expanded && original.Visible && original.Activations==1 && original.Draft.FocusCalls==1,"explicit open");
+        original.Index=12;
+        original.Draft.Text="synthetic-only";
+        original.LoseFocus();
+        Check(original.Visible && original.Expanded && original.Draft.Text=="synthetic-only","deactivate");
+        for(int i=0;i<10;i++){
+            Place(Rectangle.Empty);
+            Check(!original.Visible && original.Expanded,"park");
+            if(i==4){ Release(true); Release(true); }
+            if(i==6){ original.WindowState=FormWindowState.Minimized; original.Visible=true; }
+            if(i==7){ rect.Offset(10,-5); }
+            Place(rect);
+            Check(original==nativeChat && !original.disposed && original.Visible && original.Expanded && original.Bounds==rect &&
+                original.WindowState==FormWindowState.Normal && original.Index==12 && original.Draft.Text=="synthetic-only" &&
+                original.Activations==1 && original.Draft.FocusCalls==1 && original.Draft.Clears==0,"uncover");
+        }
+        Check(restores==10,"missing restore measurement");
+        original.Draft.Composing=true;
+        Check(!original.Escape() && original.Expanded,"composition");
+        original.Draft.Composing=false;
+        original.info=true;
+        Check(original.Escape() && !original.info && original.Draft.Text=="synthetic-only","info escape");
+        Check(original.Escape() && !original.Visible && !original.Expanded && original.Draft.Text=="" && original.Draft.Clears==1,"explicit collapse");
+        Place(rect);
+        Check(!original.Visible,"no resurrection after explicit collapse");
+        CheckQueue(rect);
+        Console.WriteLine("PASS chat: explicit open, blur, 10 returns incl. remount/minimized/reposition, history, IME, Esc, pending icon queue");
+        nativeChat.Reveal(work,nativeActor,scale,false,rect,true);
+        nativeChat.Draft.Text="synthetic-only";
+        nativeChat.Index=8;
+        Shelf();
+        bool held=!nativeChat.Visible && nativeChat.Expanded;
+        Place(rect);
+        Console.WriteLine(held && nativeChat.Draft.Text=="synthetic-only" && nativeChat.Visible && nativeChat.Index==8 &&
+            nativeChat.Activations==1 && nativeChat.Draft.FocusCalls==1 ?
+            "PASS shelf: retained" : "ISSUE shelf: opening alternate tray panel clears draft and collapses card");
+    }
+}
+class Hover {
+    // Synthetic window routing. All positions are coordinates inside this fixture only.
+    class Pill { public bool Pressed=false; public Rectangle Area; public IntPtr Handle; public void Highlight(bool value){} }
+    readonly Pill pill=new Pill(),target=new Pill();
+    readonly IntPtr VisibleHandle=(IntPtr)1,list=(IntPtr)2,Handle=(IntPtr)1,VisibleBodyHandle=(IntPtr)3;
+    readonly Rectangle actor=new Rectangle(700,150,200,586), work=new Rectangle(0,0,1600,952);
+    readonly Rectangle box=new Rectangle(920,192,94,38);
+    Point Center(Rectangle r){return new Point(r.Left+r.Width/2,r.Top+r.Height/2);}
+    IntPtr WindowFromPoint(Point p){ return box.Contains(p)?VisibleHandle:target.Area.Contains(p)?VisibleBodyHandle:list; }
+    bool free(Rectangle r){ return true; }
+    bool looking,overDesktopIcon,manual=false,busy=false,layoutPending=false;
+    Point lastLook,lastIcon,point;
+    Action<double,double> hover;
+    readonly List<string> signals=new List<string>();
+    void DesktopLook(double x,double y){ ShelfHover(x,y); }
+    void ShelfHover(double x,double y){ signals.Add(Double.IsNaN(x) ? "leave" : x<.3 ? "icon" : "actor-via-shelf"); }
+    void ActorLook(double x,double y){ signals.Add(Double.IsNaN(x) ? "actor-leave" : "actor"); }
+    int opens;
+    bool disposed=false;
+    Action tap=null,summon;
+    // The actual host TapActor writes to this in-memory receiver. No WebView,
+    // URI navigation, desktop HWND or COM activation is available here.
+    class Receiver {
+        public string Source="synthetic";
+        public int Count;
+        public void PostWebMessageAsJson(string json) {
+            if(json!="{\"type\":\"actor-tap\"}")throw new Exception("unexpected native tap payload");
+            Count++;
+        }
+    }
+    class Stage {
+        public string Url="synthetic";
+        public bool Ready=true, Paused, Animated2D=true;
+        public Receiver Core=new Receiver();
+    }
+    class Actor {public string state="idle";}
+    readonly Stage Player=new Stage();
+    readonly Actor current=new Actor();
+    bool closed,chromeVisible=true,allowInvite=true,switching,covered;
+    int taps {get{return Player.Core.Count;}}
+#if RECOVERY
+    void TapActor(){throw new Exception("tap outside baseline probe");}
+#else
+    /*TAPACTOR*/
+#endif
+    void Gated() {
+        int before=taps;
+        Player.Paused=true; TapActor(); Player.Paused=false;
+        Player.Core.Source="different"; TapActor(); Player.Core.Source=Player.Url;
+        Player.Animated2D=false; TapActor(); Player.Animated2D=true;
+        current.state="speaking"; TapActor();
+        current.state="thinking"; TapActor(); current.state="idle";
+        switching=true; TapActor(); switching=false;
+        covered=true; TapActor(); covered=false;
+        layoutPending=true; TapActor(); layoutPending=false;
+        chromeVisible=false; TapActor(); chromeVisible=true;
+        if(taps!=before)throw new Exception("ineligible actor tap");
+    }
+    bool Live(Pill source){return true;}
+    bool ButtonsDown(){return false;}
+    void Hide(){}
+    /*BODY*/
+    /*BODYFEEDBACK*/
+    /*CLICK*/
+    /*NEAR*/
+    /*FEEDBACK*/
+    /*LEAVE*/
+    class Visibility {
+        public bool hit;
+        public bool OverIcon(out Point p){ p=new Point(150,160);return hit; }
+    }
+    Visibility desktopVisibility=new Visibility();
+    void Poll(Point p,bool hit) {
+        desktopVisibility.hit=hit;
+        point=p;
+        Rectangle chromeWork=work;
+        bool show=true;
+        // PlaceChrome -> invite.Update -> Feedback in the enabled, live-pill path.
+        if(!BodyFeedback(p))Feedback(p);
+        /*ICON*/
+    }
+    bool Pressed=true;
+    Point down=new Point(950,210);
+    int stamp=0, age;
+    int Age(int s){return age;}
+    static class SystemInformation { internal static Size DragSize=new Size(4,4); }
+    bool GetCursorPos(out Point p){ p=point; return true; }
+    /*WITHIN*/
+    public void Test() {
+        /*WIRE*/
+        summon=()=>{opens++;};
+        pill.Handle=VisibleHandle; pill.Area=box;
+        target.Handle=VisibleBodyHandle;target.Area=BodyArea(actor,work);
+        point=Center(target.Area);
+        Click(target);
+        if(opens!=1 || taps!=(tap==null?0:1))throw new Exception("body click");
+        point=Center(box);
+        Click(pill);
+        if(opens!=2 || taps!=(tap==null?0:1))throw new Exception("capsule click");
+        Click(target);
+        if(opens!=2)throw new Exception("release outside");
+        Gated();
+        point=down;age=90;
+        if(!WithinClick())throw new Exception("short press");
+        point.X+=4;
+        if(WithinClick())throw new Exception("drag");
+        point=down;age=1000;
+        if(WithinClick())throw new Exception("long press");
+        Console.WriteLine((taps==1 ? "PASS" : "ISSUE")+" invite: synthetic press / drag threshold / long hold / 9 gated taps / bodyTap="+taps);
+        Poll(new Point(150,160),true);
+        for(int i=0;i<6;i++)Poll(new Point(812,300),false);
+        Console.WriteLine("TRACE "+String.Join(",",signals));
+    }
+}
+class Test {
+    static void Main(){ new Host().Test(); new Hover().Test(); }
+}

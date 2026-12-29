@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Amadeus · 快捷面板</title>
+<style>
+  * { box-sizing:border-box; user-select:none }
+  html,body { margin:0; width:100%; height:100%; overflow:hidden }
+  body {
+    color:#f4f9ff; font:13px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;
+    background:radial-gradient(ellipse at 50% 22%,#496880,#324c63 74%,#2e4459);
+    box-shadow:inset 0 0 0 1px #dfebf54a; cursor:auto!important
+  }
+  main {
+    position:absolute; top:32px; bottom:77px; width:33.33%; left:33.33%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:17px;
+  }
+  h1 { margin:0; font:350 clamp(18px,4.6vw,34px)/1.13 "Segoe UI Variable Display","Segoe UI",sans-serif; letter-spacing:.035em }
+  .seal { width:44px; height:44px; stroke:#e3f1fe; stroke-width:1.7; stroke-linecap:round; fill:none }
+  #ask {
+    border:none; border-radius:24px; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:8px 17px; font:600 13px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;
+    background:#eaf5ff; color:#224f74; white-space:nowrap; cursor:pointer;
+    box-shadow:inset 0 1px 0 white,0 2px 6px #0619302b;
+  }
+  #ask:hover { background:white }
+  #ask:focus-visible { outline:2px solid #fff; outline-offset:3px }
+  #ask svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round }
+  #note { position:absolute; bottom:80px; margin:0; width:100%; padding:0 8px; text-align:center; color:#d5e7f7; font-size:12px; pointer-events:none }
+  @media(max-height:395px) { main {gap:12px} .seal {display:none} #note {font-size:11px;bottom:71px} }
+  @media(max-width:435px) { #ask {padding:7px 10px} #ask svg {display:none} }
+  @media(max-height:300px) { #note:empty {display:none} main {gap:9px} }
+</style>
+</head>
+<body>
+<main>
+  <svg class="seal" viewBox="0 0 44 44" aria-hidden="true">
+    <path d="M6 36 22 5l16 31M12 25h20M19 32h6"/>
+    <circle cx="22" cy="25" r="3" fill="#ffe3a6" stroke="none"/>
+  </svg>
+  <h1>Amadeus</h1>
+  <button id="ask">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17C-1 8 7 3 12 3s9 3 9 8-4 8-9 8H9l-6 2 1-4Z M8 11h.1M12 11h.1M16 11h.1"/></svg>
+    输入消息
+  </button>
+</main>
+<p id="note" role="status"></p>
+</body>
+</html>

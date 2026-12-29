@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self' file:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'">
+<title>Amadeus · 动作研究室</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio/room.css">
+<script defer src="studio/catalog.js"></script>
+<script defer src="studio/paper.js"></script>
+<script defer src="studio/asides.js"></script>
+<script defer src="studio/room.js"></script>
+</head>
+<body>
+<header class="mast">
+  <a class="logo" href="index.html" aria-label="Amadeus 动作研究室首页">
+    <svg viewBox="0 0 42 38" width="40" height="37" aria-hidden="true" fill="currentColor"><path d="M0 32 16.7 3h6L6 32zm12 0 12-21 12 21h-6l-6-10.5L18 32zm15-17 3-5.2L42 31h-6z"/></svg>
+    <span>AMADEUS<span class="sub">动作研究室</span></span>
+  </a>
+  <nav aria-label="预览内容" id="views">
+    <button type="button" data-view="pose" aria-pressed="true">动作库</button>
+    <button type="button" data-view="ambient">闲时</button>
+    <button type="button" data-view="face">侧脸与头发</button>
+    <button type="button" data-view="walk">行走</button>
+    <button type="button" data-view="drop">接取文件</button>
+  </nav>
+  <a class="listen" href="../../integration/voice-acceptance/listen.html" target="_blank" rel="noopener">台词试听 <span>↗</span></a>
+</header>
+<main id="app" data-view="pose">
+<section class="player" aria-label="动作预览">
+ <div id="screen">
+   <div id="field">
+    <div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <canvas id="paper" width="840" height="800" role="img" aria-label="牧濑红莉栖动作画面"></canvas>
+    <div class="controls">
+     <div id="wardrobe" class="switch" role="group" aria-label="服装">
+       <button type="button" data-wear="classic" aria-pressed="true">经典常服</button>
+       <button type="button" data-wear="lab">白大褂</button>
+     </div>
+     <div class="plate" id="plate" hidden>转头研究 <span>181</span></div>
+     <button type="button" id="crop" class="tool" aria-pressed="false" title="全身和近景切换">
+       <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5M5.5 8h5M8 5.5v5"/></svg><span>近景</span>
+     </button>
+     <output id="degree" hidden>0°</output>
+    </div>
+    <div class="stamp" aria-hidden="true"><b>牧濑红莉栖</b><span>MAKISE KURISU</span></div>
+    <div class="slate" id="counter">01 / 49</div>
+    <div id="notice" role="status" hidden></div>
+    <div id="target" hidden>松开交给她</div>
+   </div>
+   <div id="transport">
+    <button id="toggle" type="button" aria-label="播放" title="播放或暂停 · 空格">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="m8 5 11 7L8 19Z"/><path id="pauseIcon" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+    </button>
+    <div class="scrub">
+      <div class="timing"><strong id="scene">挥手</strong><span id="clock">0.00 / 1.80 s</span></div>
+      <input type="range" id="time" min="0" max="54" value="0" step="1" aria-label="当前帧">
+    </div>
+    <div class="steps">
+      <button type="button" id="prev" title="前一帧 · 方向键左" aria-label="前一帧"><svg viewBox="0 0 24 24"><path d="M5 5v14M18 5 8 12l10 7Z"/></svg></button>
+      <button type="button" id="next" title="后一帧 · 方向键右" aria-label="后一帧"><svg viewBox="0 0 24 24"><path d="M19 5v14M6 5l10 7-10 7Z"/></svg></button>
+    </div>
+    <button type="button" id="repeat" aria-label="循环" title="循环" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m14 3 3 3-3 3M17 6H8a5 5 0 0 0-5 5m7 10-3-3 3-3m-3 3h9a5 5 0 0 0 5-5"/></svg></button>
+   </div>
+ </div>
+</section>
+<aside id="panel">
+ <section id="voice">
+   <div class="spread"><div class="overline">角色配音</div>
+    <div id="language" class="switch" role="group" aria-label="预览配音">
+     <button type="button" data-lang="1" aria-pressed="true">日语</button><button type="button" data-lang="0">普通话</button><button type="button" data-lang="-1">静音</button>
+    </div>
+   </div>
+   <div class="lines"><div id="line" lang="ja"></div><div id="subline"></div></div>
+   <audio preload="none" id="audio"></audio>
+ </section>
+ <section id="poses" class="sheet" data-section="pose">
+   <div class="spread"><h1>动作库 <small id="amount">49</small></h1><button type="button" class="text-link" id="playlist">顺序播放</button></div>
+   <div class="filters"><label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="搜索动作或台词" placeholder="搜索动作或台词" autocomplete="off"></label><select id="category" aria-label="动作分类"><option value="">全部分类</option></select></div>
+   <div id="grid" aria-label="动作列表"></div>
+   <div id="empty" hidden><p>没有匹配的动作。</p><button type="button" id="clear" class="text-link">清空筛选</button></div>
+ </section>
+ <section id="asides" class="sheet" data-section="ambient" hidden>
+   <div class="spread"><h1>闲时互动 <small id="cueCount">128</small></h1>
+     <button type="button" id="shuffleLine" class="text-link">随机一句</button></div>
+   <div class="filters">
+     <label class="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" id="findLine" aria-label="搜索闲时台词或动作" placeholder="搜索台词或动作" autocomplete="off"></label>
+     <select id="period" aria-label="时段与情境"><option value="">全部情境</option></select>
+   </div>
+   <div id="sayings" aria-label="带配音的闲时互动"></div>
+   <div id="noSaying" hidden><p>没有找到这句台词。</p><button type="button" class="text-link" id="resetLine">清空筛选</button></div>
+   <div id="rests">
+     <span>无台词待机</span>
+     <div role="group" aria-label="无台词的待机循环">
+       <button type="button" data-idle="idle">静立</button>
+       <button type="button" data-idle="idle_breathe">呼吸</button>
+       <button type="button" data-idle="idle_shift">换重心</button>
+       <button type="button" data-idle="idle_study">观察</button>
+     </div>
+   </div>
+ </section>
+ <section id="angles" class="sheet" data-section="face" hidden>
+    <div class="spread"><h1>原画对照</h1><small id="labelArt">正面</small></div>
+    <div class="art"><canvas id="reference" width="426" height="442" aria-label="项目原二维设定图"></canvas></div>
+    <div class="marks"><button data-angle="-90">左侧</button><button data-angle="-43">−43°</button><button data-angle="0">正面</button><button data-angle="43">43°</button><button data-angle="90">右侧</button></div>
+    <p>在画面上左右拖动，或用下方时间轴逐度查看。原画按最接近的正面、斜侧和正侧视图显示。</p>
+    <a class="feature" href="review/20261229-Atelier11/Hair11-Compare.mp4" target="_blank" rel="noopener">对照转头时的鬓发遮挡 <span>↗</span></a>
+ </section>
+ <section id="walking" class="sheet" data-section="walk" hidden>
+   <h1>转身与步距</h1>
+   <div id="direction" class="switch wide"><button type="button" data-way="l">← 向左走</button><button type="button" data-way="r">向右走 →</button></div>
+   <div class="spread"><label for="distance">行走距离</label><output id="span">3 / 6</output></div>
+   <input type="range" id="distance" min="1" max="6" value="3" aria-label="行走距离">
+   <div class="mini spread"><span>小步转向</span><span>长距离</span></div>
+   <button type="button" id="both" class="primary">连续折返</button>
+   <p>停稳后再转身。长距离会拉远画面，桌面端按照可用空间选择步距。</p>
+   <a class="feature" href="review/20261228/index.html#walk" target="_blank" rel="noopener">原二维与早期版行走对照 <span>↗</span></a>
+ </section>
+ <section id="files" class="sheet" data-section="drop" hidden>
+   <h1>文件接取演示</h1>
+   <p id="prompt">把示例拖到人物身上，或点一下示例交给她。</p>
+   <div class="props">
+      <button type="button" data-item="note"><svg viewBox="0 0 32 36"><path d="M4 2h16l8 8v24H4zM19 2v10h9M9 19h14M9 25h10"/></svg>实验笔记</button>
+      <button type="button" data-item="app"><svg viewBox="0 0 36 36"><rect x="3" y="3" width="30" height="30" rx="5"/><path d="M3 11h30M13 17h12v11m0-11L12 29"/></svg>应用快捷方式</button>
+   </div>
+   <div class="options" id="menu" hidden>
+     <button data-act="open">打开</button><button data-act="admin">以管理员身份运行</button><button data-act="locate">定位文件</button><button data-act="recycle">移入回收站</button><button data-act="return">还给我</button>
+   </div>
+   <div id="confirm" hidden><p id="what"></p><div class="pair"><button type="button" data-act="return">取消</button><button type="button" class="primary" data-act="store">确认演示</button></div></div>
+   <p class="warning">这里只演示动画和台词，不接收真实文件。实际文件操作请使用 Windows 桌面上的人物。</p>
+ </section>
+ <div class="footer"><a href="review/20261229-Atelier11/index.html" target="_blank" rel="noopener">全身转台和样片 ↗</a><a href="review/20261228/index.html#voice" target="_blank" rel="noopener">有声短片 ↗</a><a href="studio-v1.html" target="_blank" rel="noopener">旧版研究室 ↗</a></div>
+</aside>
+</main>
+<noscript>请用支持 JavaScript 的本机浏览器打开。</noscript>
+</body></html>

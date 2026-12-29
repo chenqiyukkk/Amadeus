@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Amadeus · 红莉栖 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./scene.css">
+  <script src="./runtime/kurisu.js" defer></script>
+  <script src="./fallback.js" defer></script>
+</head>
+<body data-state="idle" data-action="none" data-pickup="clear">
+  <main id="screen" aria-label="Amadeus">
+    <div id="room" aria-hidden="true" hidden>
+      <img id="matte" alt="">
+      <div id="shadow"></div>
+      <canvas id="lights"></canvas>
+    </div>
+    <canvas id="actor" role="img" aria-label="身穿白大褂的牧濑红莉栖"></canvas>
+    <div id="caption" dir="auto" aria-live="polite" hidden></div>
+    <p id="error" role="alert" hidden>无法启动三维形象。<a href="../index.html">打开原有二维形象</a></p>
+    <noscript>请启用 JavaScript。</noscript>
+  </main>
+</body>
+</html>

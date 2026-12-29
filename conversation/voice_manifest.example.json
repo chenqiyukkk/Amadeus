@@ -1,0 +1,37 @@
+{
+  "target_speaker": "kurisu_ja",
+  "sources": [
+    {
+      "group": "sg2011_ep02",
+      "file": "take_01.wav",
+      "rights": {
+        "confirmed": false,
+        "reference": "",
+        "prepare": false,
+        "training": false,
+        "playback": false
+      },
+      "segments": [
+        {
+          "id": "sample_001",
+          "start_ms": 500,
+          "end_ms": 3500,
+          "speaker": "kurisu_ja",
+          "speaker_checked": false,
+          "overlap": null,
+          "music": null,
+          "clean": false,
+          "language": "ja-JP",
+          "transcript": "テスト",
+          "proofread": false,
+          "emotion": "neutral",
+          "clip": {
+            "trigger": "测试片段",
+            "text": "测试",
+            "action": "nod"
+          }
+        }
+      ]
+    }
+  ]
+}

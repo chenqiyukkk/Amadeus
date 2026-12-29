@@ -1,0 +1,74 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body, main, #screen, #field, #actor {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+body {
+  font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  color: #d4edff;
+}
+#screen {
+  background:
+    radial-gradient(ellipse at 50% 52%, #35536a 0%, #1d3448 25%, #121d2e 50%, #0d111d 75%, #070910 100%);
+}
+.mark, .status {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 1.35em;
+  top: max(16px, 5.2vmin);
+  font-size: clamp(21px, 4.1vmin, 64px);
+}
+.mark {
+  left: max(16px, 5.5vmin);
+  gap: .31em;
+  color: #e5f2fc;
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: .01em;
+}
+.mark svg { height: 1.32em; color: #e76568; }
+.status { right: max(16px, 5.5vmin); gap: .42em; }
+.status span { font-size: max(12px, .46em); letter-spacing: .15em; font-weight: 400; }
+.status svg { width: 1.04em; height: .65em; }
+.status line { stroke: #5bcdfd; stroke-width: 2.2; stroke-linecap: round; }
+#caption, #error, noscript {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, 6vh);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(48em, 86vw);
+  padding: .52em 1.5em;
+  margin: 0;
+  color: #e8f6ff;
+  background: linear-gradient(100deg, #091421e8, #0d1927f2, #091421e8);
+  border-inline: 2px solid #64c9f5;
+  box-shadow: 0 6px 22px #15030440;
+  font-size: clamp(14px, 2.55vmin, 48px);
+  line-height: 1.6;
+  text-align: center;
+  letter-spacing: .044em;
+  overflow-wrap: anywhere;
+}
+#caption:not([hidden]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@media (max-height: 300px) {
+  .mark, .status { font-size: 15px; top: 8px; }
+  .mark { left: 8px; }
+  .status { right: 8px; }
+  #caption:not([hidden]) { -webkit-line-clamp: 2; bottom: 6px; font-size: 12px; }
+}
+@media (max-width: 260px) {
+  .mark span { display: none; }
+}

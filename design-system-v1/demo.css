@@ -1,0 +1,9 @@
+html,body,main {position:absolute;inset:0;overflow:hidden;margin:0;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#1b334d}
+body {background:#bbd5e6 url(tidal.svg) center/100% 100% no-repeat}
+canvas {position:absolute;pointer-events:none;display:block}
+[hidden] {display:none!important}
+#actor {transform:translateX(-50%)!important;left:var(--cx)!important;top:var(--top)!important;height:var(--h)!important;width:auto!important}
+#actor:not([width]) {visibility:hidden}
+#panel,#dock {position:absolute;pointer-events:none}
+#restore,#fallback,#error {position:absolute;left:50%;top:12px;transform:translateX(-50%);border:1px solid white;border-radius:30px;background:#ffffffcc;box-shadow:0 2px 12px #23496622;padding:10px 18px;text-align:center;margin:0}
+#restore {font:inherit;color:inherit;cursor:pointer}

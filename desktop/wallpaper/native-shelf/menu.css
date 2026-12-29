@@ -1,0 +1,26 @@
+/* These overrides are appended only in the compact native tool window. */
+header { background:var(--bar); box-shadow:0 1px 0 #03182a26 }
+header>div { background:transparent; box-shadow:none }
+.right { padding-right:4px }
+#shut { margin-left:8px; color:#4d6175; font-size:17px; width:26px }
+#shut:hover { background:#d5433e; color:white }
+:host([data-state="close"]) .edge { height:calc(var(--icon) + 24px) }
+:host([data-state="close"]) nav { display:flex }
+.finder-panel { top:calc(50% + 14px); height:min(358px,100vh - 44px); width:min(650px,100vw - 26px) }
+.finder-panel.large { width:calc(100vw - 8px); height:calc(100vh - 32px) }
+aside { width:145px }
+.row { min-height:63px; padding-block:9px }
+@media(min-width:566px) { .optional { display:flex } .left button { padding-inline:7px } }
+@media(max-width:690px) { .right { padding-left:0 } }
+@media(max-width:550px) { aside { width:112px } }
+@media(max-height:370px) {
+  .row { min-height:49px; padding-block:5px }
+  .content { padding:4px }
+  h4 { margin:5px 8px }
+  aside>button { min-height:26px }
+}
+@media(max-width:360px) {
+  :host { --icon:30px }
+  nav { padding-inline:5px }
+  nav span { display:none }
+}

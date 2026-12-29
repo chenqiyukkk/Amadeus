@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "production": true,
+  "costumes": [
+    "classic",
+    "lab"
+  ],
+  "actions": 49,
+  "clips": 138,
+  "frames": 8540,
+  "counts": {
+    "classic": 4270,
+    "lab": 4270
+  },
+  "rig": "8d7d4af04e26e767c7414a5d56e8e90a30577a209d4fa1aa50242f65d209ca74",
+  "passes": {
+    "main": "de67bb1eb96502bf39543c6695cd34bdc3ee1c30f137041ea58382ca7d017091",
+    "transitions": "33114f104e73160c9e57143dfa38d78458818b6065fc1d9ac9481535bd93bbea"
+  },
+  "edits": [
+    "store",
+    "return_file",
+    "stride_l1",
+    "stride_r1",
+    "stride_l2",
+    "stride_r2",
+    "stride_l3",
+    "stride_r3",
+    "stride_l4",
+    "stride_r4",
+    "stride_l5",
+    "stride_r5",
+    "stride_l6",
+    "stride_r6"
+  ],
+  "packer": "6BBD5522D5304D68B7FB75CE7BFDAC9C9DE70A28B0F55C0E60D0157126510C08-exact-3600000",
+  "ppu": 1088,
+  "compact": {
+    "ppu": 768,
+    "frames": 8540,
+    "packer": "6BBD5522D5304D68B7FB75CE7BFDAC9C9DE70A28B0F55C0E60D0157126510C08-exact-1900000"
+  },
+  "playerBytes": 3625014,
+  "playerSHA256": "4C0EA5D7480688FB963492158E380176230C9BE4D6D05210192BBA5704D366BF",
+  "archiveBytes": 2498026760,
+  "indexBytes": 197196,
+  "indexSHA256": "E7BDB04C6291D412DE8DAF9A416A7D8875DA5CD58D0E3B18648D1C296176430E",
+  "pages": 5477,
+  "first": [
+    0,
+    1405,
+    2811,
+    4147
+  ],
+  "maxPagePixels": 3598976
+}

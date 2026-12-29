@@ -1,0 +1,6 @@
+# Built bundles include private model data. Keep previews and GLB exports local.
+runtime/
+preview/
+*.glb
+*.blend
+node_modules/

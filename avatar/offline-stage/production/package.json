@@ -1,0 +1,12 @@
+{
+  "name": "amadeus-offline-art",
+  "version": "2026.12.28",
+  "private": true,
+  "dependencies": {
+    "three": "0.180.0",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1",
+    "sharp": "0.35.5",
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+*.sqlite*
+*.db*
+.env*
+clips/
+voice_data/
+.voice_cache/

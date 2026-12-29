@@ -1,0 +1,19 @@
+* { box-sizing:border-box; user-select:none }
+html,body,#screen,#field { position:absolute; inset:0; overflow:hidden; margin:0; width:100%; height:100%; }
+body { background:#3c5569; font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif }
+canvas[hidden] { display:none }
+#portrait { position:absolute; bottom:0; pointer-events:none }
+canvas { position:absolute; pointer-events:none; display:block }
+#caption,#error {
+  position:absolute; left:50%; bottom:8%; transform:translate(-50%,.32em);
+  max-width:min(80vw,34em); width:max-content; margin:0; padding:.52em 1.4em .63em;
+  color:#fffaf1; border-radius:1.2em; font-weight:500; font-size:clamp(15px,3.05vmin,68px);
+  text-align:center; letter-spacing:.045em; line-height:1.5; overflow-wrap:anywhere;
+  background:linear-gradient(100deg,#0d1224d9,#191f35dc 47%,#141123d9);
+  box-shadow:0 .15em .85em #08071833,inset 0 1px #ecebff40;
+  text-shadow:0 1px 2px #050b1b;
+  pointer-events:none
+}
+#caption { opacity:0; transition:opacity .40s ease,transform .40s ease }
+#caption.shown { opacity:1; transform:translate(-50%,0); transition-duration:.23s }
+@media(prefers-reduced-motion:reduce){#caption{ transition:none }}

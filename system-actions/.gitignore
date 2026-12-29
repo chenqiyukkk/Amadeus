@@ -1,0 +1,5 @@
+bin/
+Amadeus-agenda.dat
+Amadeus-test-*.dat
+Amadeus-demo-*/
+file-sample-*/

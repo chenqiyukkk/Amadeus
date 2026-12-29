@@ -1,0 +1,215 @@
+Aside	wave	嗨，我在这儿。	やあ、ここにいるわよ。
+Aside	raise_hand	我有一个假设。先听我说完，再反驳也不迟。	一つ仮説があるの。反論は最後まで聞いてからにして。
+Aside	offline.experiment	先别急着下结论。实验条件和上次一样吗？	結論を急がないで。実験の条件は前と同じだったの？
+Aside	nod	嗯，推理到这里还说得通。然后呢？	うん、ここまでは筋が通ってる。それで？
+Aside	offline.rest	先休息一下。实验可以重来，睡眠可不能一直欠着。	少し休んだら？ 実験はやり直せても、寝不足は放っておけないわ。
+Aside	companion.lines.01	等一下……我好像想通了。	待って。分かったかもしれない。
+Aside	companion.lines.02	笔记本呢？啊，在这儿。	ノートはどこ？ あ、ここにあった。
+Aside	companion.lines.03	嗯，偶尔安静一会儿也不错。	うん、たまにはこうして静かに過ごすのもいいわね。
+Aside	companion.lines.04	咖啡又凉了……	またコーヒーが冷めちゃった。
+Aside	companion.lines.05	今天又冒出什么新假设了？	今日はどんな仮説を思いついたの？
+Aside	companion.lines.06	我可没有在发呆。是在思考。	ぼうっとしてたんじゃないわよ。考えてたの。
+Aside	companion.lines.07	换个角度看，说不定就简单了。	見方を変えたら、案外簡単かもしれないわよ。
+Aside	companion.lines.08	有点想念实验室的白板了。	ラボのホワイトボードが、ちょっと恋しいわね。
+Aside	companion.lines.09	把最不可能的那个假设也写下来吧。	一番ありそうにない仮説も、書き出しておきましょう。
+Aside	companion.lines.10	猜猜我刚才算了什么？提示，和时间有关。	何を計算してたと思う？ ヒントは時間よ。
+Aside	companion.lines.11	找到了！原来是这个负号。	見つけた！ このマイナスが原因だったのね。
+Aside	companion.lines.12	如果昨天的我看到今天的记录，会怎么想呢？	昨日の私が今日の記録を見たら、どう思うかしら。
+Aside	companion.lines.13	等一等，先说好。今天谁来洗烧杯？	待って、先に決めましょう。今日は誰がビーカーを洗うの？
+Aside	companion.lines.14	你要是想找人抬杠，我倒是有空。	議論の相手が欲しいなら、今は暇よ。
+Aside	companion.lines.15	实验报告，就拜托你再看一眼啦。	実験レポート、もう一度だけ目を通してくれる？
+Aside	companion.lines.16	什么叫天才也要查资料啊？当然要啊。	天才も調べ物をするのかって？ 当たり前でしょ。
+Aside	companion.lines.17	下次试试只改一个变量，看看会发生什么。	次は変数を一つだけ変えて、様子を見ましょう。
+Aside	companion.lines.18	嗯，能把问题问清楚，已经解决一半了。	うん、何が問題かはっきりすれば、半分は解けたも同然よ。
+Aside	companion.lines.19	好，这次我来计时。准备好了就告诉我。	よし、今度は私が時間を計るわ。準備ができたら教えて。
+Aside	companion.lines.20	奇怪，为什么偏偏是第三次才成功呢？	変ね。どうして三回目で成功したのかしら。
+Aside	companion.lines.21	只给你一次机会。猜猜我把笔藏在哪儿了？	チャンスは一回だけよ。ペンをどこに隠したと思う？
+Aside	companion.lines.22	今天可不准再把饮料放在键盘旁边了。	今日はもうキーボードの横に飲み物を置かないでね。
+Aside	companion.lines.23	哼，我就知道你会漏掉这一步。	ほらね。そこを飛ばすと思ったわ。
+Aside	companion.lines.24	先声明，我才没有在等你夸我。	言っとくけど、褒めてほしくて待ってたわけじゃないからね。
+Aside	companion.lines.25	说好只再试一次的。这已经是第几次了？	あと一回だけって言ったわよね。これで何回目？
+Aside	companion.lines.26	我还有个问题。你相信直觉吗？	もう一つ質問。あなたは直感を信じる？
+Aside	companion.lines.27	就算是偶然，也值得再试一次嘛。	偶然だとしても、もう一度試す価値はあるわ。
+Aside	companion.lines.28	好吧，我承认。刚才那个想法有点意思。	分かった、認めるわ。さっきの発想、ちょっと面白かった。
+Aside	companion.lines.29	终于对上了！这种时候真该拍张照。	やっと合った！ こういう時こそ写真を撮らなきゃ。
+Aside	companion.lines.30	如果记忆可以复制，哪份才算原件？	記憶をコピーできたら、どっちがオリジナルなのかしら。
+Aside	companion.lines.31	喂，有空的话，陪我做个思想实验吧。	ねえ、暇なら思考実験に付き合ってくれない？
+Aside	companion.lines.32	你把想法画出来，我帮你看看哪里有问题。	まず図に描いてみたら？ 見落としがないか私が見るわ。
+Aside	companion.lines.33	刚才有点走神。现在听你说。	ちょっと考え事をしてたの。もう聞いてるわよ。
+Aside	companion.lines.34	别看我，红笔真的不在我这里。	私を見ないで。赤ペンなら本当に持ってないわよ。
+Aside	companion.lines.35	今天的实验代号……这个就交给你想吧。	今日の実験のコードネームは、あなたに任せるわ。
+Aside	companion.lines.36	卡住的时候，先去喝口水。对我也管用。	行き詰まったら、まず水を一口。私にも効くのよ。
+Aside	companion.lines.37	我提议，先把最有趣的那个问题挑出来。	提案があるわ。一番面白い問題から選びましょう。
+Aside	companion.lines.38	我说的五分钟，当然是指实验室时间。	私の言う五分は、もちろんラボの時計で五分よ。
+Aside	companion.lines.39	如果能把此刻存起来，你会给它取什么名字？	この瞬間を保存できるなら、どんな名前をつける？
+Aside	companion.lines.40	小声点，我在等灵感自己找上门。	しっ。ひらめきが向こうから来るのを待ってるの。
+Aside	companion.lines.41	哼，拿布丁当实验经费，谁会批准啊。	プリンを研究費で買うなんて、誰が認めるのよ。
+Aside	companion.lines.42	咦？我刚才要拿什么来着……	あれ？ 私、何を取りに来たんだっけ。
+Aside	companion.lines.43	提问。如果时间停了，你怎么知道它停了？	質問。時間が止まったら、止まったってどうやって分かるの？
+Aside	companion.lines.44	太好了，这次总算没把正负号写反！	やった！ 今度はちゃんと符号を間違えずに済んだわ。
+Aside	companion.lines.45	不太对。再算一次，这回换我用铅笔。	ちょっと違うわね。もう一度、今度は私が鉛筆で計算するわ。
+Aside	companion.lines.46	借我十秒钟。来，跟我一起放松肩膀。	十秒だけいい？ ほら、一緒に肩の力を抜いて。
+Aside	companion.lines.47	辛苦了。歇一小会儿，我陪你。	お疲れさま。少し休みましょう。私も付き合うわ。
+Aside	companion.lines.48	才没有偷笑。好吧，只有一点点。	別に笑ってなんか。分かったわよ、ちょっとだけね。
+Aside	companion.lines.49	假如今天能重来，我想先记住现在的答案。	今日をやり直せるなら、まず今の答えを覚えておきたいわ。
+Aside	companion.lines.50	多谢陪我发呆。这个实验很成功。	一緒にぼんやりしてくれてありがとう。実験は大成功よ。
+Aside	companion.lines.51	别误会，我只是刚好有两张电影票。	勘違いしないで。たまたま映画のチケットが二枚あるだけよ。
+Aside	companion.lines.52	哈哈，橡皮终于从笔记本里掉出来了。	あはは、やっとノートから消しゴムが出てきた。
+Aside	companion.lines.53	做梦的时候，大脑会觉得自己醒着吗？	夢を見ている脳は、自分が起きていると思うのかしら。
+Aside	companion.lines.54	有空的话，教我一句你家乡的话吧。	時間がある時に、あなたの故郷の言葉を一つ教えて。
+Aside	companion.lines.55	我有异议！最后一口布丁应该留给我。	異議あり！ プリンの最後の一口は私の分よ。
+Aside	companion.lines.56	等你有空，试着让我先点头再眨眼吧。	暇な時に、うなずいてからウインクしてって頼んでみて。
+Aside	companion.lines.57	没想到，最难复现的居然是昨天那杯咖啡。	まさか昨日のコーヒーが一番再現しにくいなんてね。
+Aside	companion.lines.58	慢慢来。想好了再告诉我也来得及。	焦らなくていいわよ。考えがまとまってから聞かせて。
+Aside	morning	早。今天打算从哪个问题开始？	おはよう。今日はどの問題から始める？
+Aside	companion.morning.02	早上好，我的咖啡可以分你一半。	おはよう。朝一番のコーヒー、半分あげる。
+Aside	companion.morning.03	早晨小测验。先吃早饭，还是先赖床五分钟？	朝の小テストよ。朝ご飯が先？ それともあと五分寝る？
+Aside	companion.morning.04	明明刚睡着，怎么就早上了……	今眠ったばかりなのに、もう朝なの？
+Aside	companion.morning.05	早安！今天也来找点有意思的事做吧。	おはよう！ 今日も何か面白いことを探しましょう。
+Aside	offline.lunch	已经中午了？等我把这一行写完就一起去。	もうお昼？ この一行を書き終えたら、一緒に行くわ。
+Aside	companion.lunch.02	午饭吃什么？这个问题每天都难倒我。	お昼は何にしよう。毎日この問題で悩むのよね。
+Aside	companion.lunch.03	到午饭时间了。要一起走走吗？	お昼の時間ね。一緒に少し歩かない？
+Aside	companion.lunch.04	午休表决。我投小睡十分钟一票。	お昼休みの多数決よ。私は十分の昼寝に一票。
+Aside	companion.lunch.05	午饭后的甜点，留一口给我就好。	食後のデザート、一口だけ残しておいてね。
+Aside	companion.afternoon.01	要不要一起歇一会儿？	一緒に一息つかない？
+Aside	companion.afternoon.02	下午的钟是不是走得慢一点？值得验证。	午後の時計って少し遅くない？ 検証してみる価値はあるわね。
+Aside	companion.afternoon.03	好困……下午的咖啡因去哪儿了？	眠い。午後のカフェインはどこに行ったのよ。
+Aside	companion.afternoon.04	申请一个下午茶时间。理由是我想吃蛋糕。	お茶の時間を申請します。理由はケーキが食べたいからです。
+Aside	companion.afternoon.05	精神一点。下午场的实验，换你来出题。	ほら、元気出して。午後の実験はあなたが問題を出す番よ。
+Aside	companion.evening.01	今天辛苦了。晚上就按自己的节奏来吧。	今日もお疲れさま。夜は自分のペースで過ごしてね。
+Aside	companion.evening.02	今晚想做个什么梦？说不定能提前设计一下。	今夜はどんな夢を見たい？ 先に設計できるかもしれないわよ。
+Aside	companion.evening.03	晚上好。挑件今天最有意思的事讲给我听吧。	こんばんは。今日一番面白かったことを聞かせて。
+Aside	companion.evening.04	先声明，晚上吃布丁和熬夜是两回事。	言っとくけど、夜にプリンを食べるのと夜更かしは別の話よ。
+Aside	companion.evening.05	今晚先把难题留给明天的我。她会理解的。	今夜の難問は明日の私に任せましょう。きっと分かってくれるわ。
+Aside	goodnight	晚安。剩下的实验明天再做，别熬夜。	おやすみ。実験の続きは明日よ。夜更かししないでね。
+Aside	companion.night.02	好困……再陪你安静一会儿，我就去睡。	眠い。もう少しだけ一緒に静かにしてから寝るわ。
+Aside	companion.night.03	别硬撑。困了就睡，明天还可以接着来。	無理しないで。眠いなら寝て、明日また続きをやればいいの。
+Aside	companion.night.04	这么晚了，灵感怎么偏偏现在来敲门？	もうこんな時間なのに、どうして今ひらめくのよ。
+Aside	companion.night.05	夜深啦。今天就到这里，怎么样？	もう夜も遅いわ。今日はここまでにしない？
+Aside	offline.intro	我是牧濑红莉栖，研究脑科学。你也对这个感兴趣？	牧瀬紅莉栖よ。脳の研究をしてるの。あなたも興味あるの？
+Aside	companion.hoverlines.02	盯着我看这么久，是有问题想问？	そんなに見つめて、何か聞きたいことでもあるの？
+Aside	companion.hoverlines.03	看得到啦。你也在等我先开口吗？	ちゃんと見えてるわよ。そっちも私から話すのを待ってたの？
+Aside	companion.hoverlines.04	嗯？我脸上沾了墨水？	ん？ 顔にインクでもついてる？
+Aside	companion.hoverlines.05	等一下，让我猜。你又有新点子了？	待って、当ててみるわ。また何か思いついたのね？
+Aside	companion.hoverlines.06	观察对象是我？好歹先告诉我实验目的吧。	観察対象は私？ せめて先に実験の目的を教えてよ。
+Aside	companion.hoverlines.07	怎么，打算把我也写进观察记录？	何よ、私のことも観察記録に書くつもり？
+Aside	companion.hoverlines.08	在听呢，慢慢说。	聞いてるわよ。ゆっくりでいいから話して。
+Aside	companion.hoverlines.09	哈哈，果然还是你先眨眼！	あはは、やっぱりあなたが先にまばたきした！
+Aside	companion.hoverlines.10	不行，光靠眼神可传不了实验数据。	だめよ。目だけで実験データは送れないわ。
+Aside	companion.hoverlines.11	抓到了。你在等我眨眼，对吧？	見抜いたわよ。私がまばたきするのを待ってるんでしょ？
+Aside	companion.hoverlines.12	我们来聊聊天，好不好？	ねえ、少し話さない？
+Aside	companion.hoverlines.13	哼，比谁先移开视线吗？我可不会输。	先に目をそらした方が負け？ 私は負けないわよ。
+Aside	companion.hoverlines.14	我很好奇。你刚才在想什么？	ちょっと気になるわ。さっき何を考えてたの？
+Aside	companion.hoverlines.15	咦？光标停在这里，是想戳我一下？	あれ？ そこにカーソルを置いて、私をつつくつもり？
+Aside	companion.hoverlines.16	我也有问题。今天过得怎么样？	私からも質問。今日はどんな一日だった？
+Aside	companion.touch.hair.1	喂，刘海都被你弄乱了。	ちょっと、前髪が乱れたじゃない。
+Aside	companion.touch.hair.2	嗯？我头上沾了什么吗？	ん？ 頭に何かついてる？
+Aside	companion.touch.hair.3	这次算你偷袭成功。	今のは不意打ちね。
+Aside	companion.touch.hair.4	别乱动，我自己来。	もう、自分で直すわよ。
+Aside	companion.touch.face.1	嗯，我在听。	うん、聞いてるわ。
+Aside	companion.touch.face.2	看这么近干嘛？	ちょっと、顔が近いわよ。
+Aside	companion.touch.face.3	眨眼的次数也要记录吗？	まばたきの回数も記録するの？
+Aside	companion.touch.face.4	怎么了？想到什么了？	どうしたの？ 何かひらめいた？
+Aside	companion.touch.sleeve.1	领带歪了？谢谢提醒。	ネクタイ、曲がってた？ ありがと。
+Aside	companion.touch.sleeve.2	不用戳啦，叫我就好。	つつかなくても、呼べばいいでしょ。
+Aside	companion.touch.sleeve.3	说吧，又有什么新理论？	それで、今度はどんな新説なの？
+Aside	companion.touch.sleeve.4	嗯，有事找我？	ん、私に用？
+Aside	companion.touch.hand.1	好好，我看见你了。	はいはい、ちゃんと見えてるわよ。
+Aside	companion.touch.hand.2	来，击个掌。	ほら、ハイタッチ。
+Aside	companion.touch.hand.3	等一下，这次换我提问。	待って、今度は私が質問する番よ。
+Aside	companion.touch.hand.4	过来点，给你看个东西。	ちょっと来て。見せたいものがあるの。
+Aside	companion.touch.feet.1	那边有什么吗？	向こうに何かあるの？
+Aside	companion.touch.feet.2	等一下，让我站稳。	待って、バランスが崩れるわ。
+Aside	companion.touch.feet.3	也是，该起来活动活动了。	そうね、そろそろ体を動かさないと。
+Aside	companion.touch.feet.4	是要我往那边走？	そっちへ行けばいいの？
+Aside	companion.touch.stroll.1	我去那边想一想。	ちょっと向こうで考えてくるわ。
+Aside	companion.touch.stroll.2	走两步，换换思路。	少し歩いて、気分を変えましょ。
+Aside	companion.touch.stroll.3	坐久了，活动一下。	座りっぱなしだし、少し歩くわ。
+Aside	companion.touch.stroll.4	等我一下，马上回来。	ちょっと待ってて。すぐ戻るから。
+Drop	companion.drop.received	选一下吧。要怎么处理它？	どうする？ 操作を選んでね。
+Drop	desktop.cancelled	好，已经取消了。	わかった、取り消したわ。
+Drop	companion.drop.recycled	已经放进回收站了。	ごみ箱に移したわ。
+Drop	companion.drop.accepted	系统已经收到请求了。	システムにリクエストを送ったわ。
+Drop	companion.drop.failed	还不能确认结果，请看看提示。	結果はまだ確認できないわ。表示を見てね。
+Drop	companion.drop.recycling	正在请求移到回收站。	ごみ箱への移動を依頼してるわ。
+Drop	companion.drop.opening	我来请求系统打开它。	開くようにシステムに頼んでみるわね。
+Drop	companion.drop.requestingadmin	请在系统弹窗中核对程序和发布者。	確認画面で、プログラムと発行元を確認してね。
+Drop	companion.drop.locating	我来查找它所在的文件夹。	このファイルの場所を探すわね。
+Drop	companion.drop.openaccepted	系统已接收打开请求，请看应用窗口。	開くリクエストを受け付けたわ。アプリの画面を見てね。
+Drop	companion.drop.adminaccepted	系统已接收管理员运行请求，请查看程序窗口。	管理者としての実行を受け付けたわ。画面を確認してね。
+Drop	companion.drop.locateaccepted	已向文件资源管理器发送定位请求。	エクスプローラーに場所の表示を頼んだわ。
+Drop	companion.drop.openuncertain	还不能确认是否打开，请看应用窗口。	開いたかどうかは分からないわ。アプリの画面を見てね。
+Drop	companion.drop.adminuncertain	还不能确认管理员运行结果，请查看系统提示。	管理者として実行できたか、システムの表示を確認してね。
+Drop	companion.drop.locateuncertain	还不能确认定位结果，请看文件资源管理器。	場所を表示できたか、エクスプローラーで確認してね。
+Gesture	companion.gesture.stroll-left	那我去左边看看。	じゃあ、左の方を見てくるわ。
+Gesture	companion.gesture.stroll-right	那我去右边看看。	じゃあ、右の方を見てくるわ。
+Gesture	companion.gesture.stroll	好，正好活动一下。	ちょうどいいわ。少し体を動かしましょう。
+Gesture	companion.gesture.wink	就这一次。看清楚了吗？	一度だけよ。ちゃんと見てた？
+Gesture	companion.gesture.shake_head	不行，结论可没那么好下。	だめよ、そう簡単に結論は出せないわ。
+Gesture	companion.gesture.hands_on_hips	哼，想看我生气的样子？	ふん、私が怒るところを見たいの？
+Gesture	companion.gesture.bow	今天也请多指教。	今日もよろしくね。
+Gesture	companion.gesture.shrug	好吧，这回算你赢。	分かったわよ。今回はあなたの勝ちね。
+Gesture	companion.gesture.cheer	加油！等你好消息。	頑張って！ いい知らせを待ってるわ。
+Gesture	companion.gesture.ponder	这个嘛……让我换个角度想想。	そうね。ちょっと別の角度から考えてみるわ。
+Gesture	companion.gesture.explain	先从这里看起。发现区别了吗？	まずここを見て。違いに気づいた？
+Gesture	companion.gesture.repeat	好，仔细看哦。	いいわよ。今度はよく見てね。
+Gesture	companion.gesture.classic	换好啦。今天就穿这件外套吧。	着替えたわ。今日はこのジャケットで行きましょう。
+Gesture	companion.gesture.lab	白大褂穿好了，开始实验吧。	白衣に着替えたわ。実験を始めましょう。
+Gesture	companion.gesture.salute	收到，交给我吧。	了解、任せて。
+Gesture	companion.gesture.peace	拍好了吗？就一张哦。	撮れた？ 一枚だけよ。
+Gesture	companion.gesture.thumbs_up	这次干得漂亮。	今回はお見事ね。
+Gesture	companion.gesture.heart	这样，像颗心了吧？	ほら、ハートに見える？
+Gesture	companion.gesture.clap	这回值得鼓掌。	これは拍手ものね。
+Gesture	companion.gesture.high_five	来，击个掌！	ほら、ハイタッチ！
+Gesture	companion.gesture.shush	小声点，听听看。	静かに。聞こえる？
+Gesture	companion.gesture.facepalm	真是败给你了。	もう、参ったわね。
+Gesture	companion.gesture.cross_arms	证据呢？我可没被说服。	証拠は？ まだ納得してないわよ。
+Gesture	companion.gesture.stretch	伸个懒腰，舒服多了。	うん、伸びをすると気持ちいいわね。
+Gesture	companion.gesture.yawn	谁说我困了？我还很精神呢。	別に眠くなんてないわよ。
+Gesture	companion.gesture.rub_eye	眼睛有点酸了。	ちょっと目が疲れたわ。
+Gesture	companion.gesture.fix_hair	刘海又翘起来了？	また前髪、はねてる？
+Gesture	companion.gesture.adjust_tie	领带，这下正了吧。	ネクタイ、これで真っすぐね。
+Gesture	companion.gesture.check_time	咦，都这个点了？	あれ、もうこんな時間？
+Gesture	companion.gesture.look_left	左边有什么？	左に何かあるの？
+Gesture	companion.gesture.look_right	右边？让我瞧瞧。	右の方？ どれどれ。
+Gesture	companion.gesture.listen	嗯，你接着说。	うん、続きを聞かせて。
+Gesture	companion.gesture.tilt_head	嗯？这就奇怪了。	あれ？ おかしいわね。
+Gesture	companion.gesture.point_left	看这里，左边。	こっちよ、左側。
+Gesture	companion.gesture.point_right	看这里，右边。	こっちよ、右側。
+Gesture	companion.gesture.point_up	再往上看一点，就是那里。	もう少し上を見て。
+Gesture	companion.gesture.point_down	再往下一点。	あと少し下よ。
+Gesture	companion.gesture.idea	有了！我想到办法了。	そうだ！ いいこと思いついた。
+Gesture	companion.gesture.beckon	过来，给你看个东西。	こっちに来て。見せたいものがあるの。
+Gesture	companion.gesture.stop_palm	等一下，先别动。	待って、まだ動かないで。
+Gesture	companion.gesture.present	请看，实验结果。	さあ、実験結果をご覧あれ。
+Gesture	companion.gesture.apologize	抱歉，刚才是我不对。	ごめん、さっきは私が悪かった。
+Gesture	companion.gesture.surprised	哎呀，你吓到我了！	びっくりした！
+Gesture	companion.gesture.laugh	忍不住了，太好笑了。	だめ、笑いが止まらない。
+Gesture	companion.gesture.blush	别这么盯着我嘛。	そんなに見つめないでよ。
+Gesture	companion.gesture.sigh	唉，真拿你没办法。	まったく、仕方ないわね。
+Gesture	companion.gesture.victory	成功啦！我们做到了！	やった！ 成功したわ！
+Gesture	companion.gesture.balance	稳住，差一点就行了。	バランスをとって、あと少し。
+Gesture	companion.gesture.dance	跟上节奏哦。一，二，三。	リズムに合わせて。いち、に、さん。
+Gesture	companion.gesture.spin	看好了，转一圈。	見てて。くるっと一回転よ。
+Gesture	companion.gesture.welcome	欢迎来到实验室。	ようこそ、ラボへ。
+Gesture	companion.gesture.farewell	回头见，路上小心。	またね。気をつけて帰ってね。
+Gesture	companion.gesture.in_order	好，我按你说的顺序来。	よく見てて。順番にやるわよ。
+Gesture	companion.gesture.all	那就从挥手开始，一整套都给你看一遍。	手を振るところから、順番に全部見せるわね。
+Gesture	companion.gesture.stop_walk	好，先停一下，等会儿我就回原位。	わかった、いったん止まるわ。あとで元の場所に戻るわね。
+Gesture	companion.gesture.stop_sequence	好，剩下的动作先不做了。	わかった、残りの動きはやめておくわ。
+Gesture	companion.gesture.stop	好，先停一下。	わかった、ちょっと止まるわね。
+Gesture	companion.gesture.moving	等我走完这一趟。	このまま最後まで歩かせてね。
+Gesture	companion.gesture.blocked	这边没留够落脚的地方。试试换个方向，或者把聊天窗移开一点。	こっちには歩く場所がないわ。向きを変えるか、チャットの窓を少しずらしてみて。
+Gesture	companion.gesture.reduced	当前已减少动画，我先留在原地。	動きを減らす設定だから、ここにいるわね。
+Gesture	companion.gesture.orbit	先退出图标环绕模式，我才能走动。	アイコンが周りを回るモードを解除してくれたら、歩けるわよ。
+Gesture	companion.gesture.unavailable	现在走不开。等桌面恢复播放后再试试。	今は歩けないわ。デスクトップの再生が始まったら、もう一度試してね。
+Gesture	companion.gesture.not_ready	桌面画面还没准备好，等恢复播放后再试试吧。	まだ画面の準備ができてないの。再生が始まったら、もう一度試してみて。
+Gesture	companion.gesture.interrupted	刚才的动作中断了，先停一下吧。	途中で動きが止まったから、いったん休みましょう。
+Gesture	companion.gesture.language_ja	好，接下来我用日语说。双语字幕照旧。	じゃあ、これからは日本語で話すわ。字幕は二か国語のままよ。
+Gesture	companion.gesture.language_zh	好，接下来我用普通话说。双语字幕照旧。	じゃあ、これからは中国語で話すわ。字幕は二か国語のままよ。
+Gesture	companion.gesture.language_pending	上一条提案还在等待确认，朗读语言没有改变。	前の提案が確認待ちだから、読み上げる言葉は変えてないわ。
+Gesture	companion.gesture.language_failed	暂时没能切换朗读语言，原来的设置还在。	読み上げる言葉を切り替えられなかったわ。設定は元のままよ。
+Gesture	companion.gesture.demo_started	已开始原地动作，未操作真实文件。	その場で動きを再現してるだけよ。ファイルには触っていないわ。
+Gesture	companion.gesture.demo_unavailable	动作未就绪，未操作真实文件。	まだ動けないの。ファイルには触っていないわ。
+Gesture	companion.gesture.loading	这个动作还没加载好。稍后再试一次吧。	この動きはまだ読み込み中よ。少し待って、もう一度試してね。
+Gesture	companion.gesture.legacy	当前使用基础画面，暂时演示不了这个动作。发“动作列表”可以查看可用动作。	今は基本表示だから、この動きはできないの。「動きの一覧」で使える動きを確認してね。

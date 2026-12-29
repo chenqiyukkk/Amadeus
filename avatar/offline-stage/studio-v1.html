@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Amadeus · 动作研究室</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+<script defer src="body/manifest.js"></script><script defer src="body/extra.js"></script>
+<script defer src="body/expression.js"></script><script defer src="palm.js"></script><script defer src="lines.js"></script>
+<script defer src="motion.js"></script><script defer src="studio.js"></script>
+</head>
+<body data-view="head">
+<header><div class="brand"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M2 33 19 4h3l17 29H2Zm7-10h10l5-10m-7 18 5-9h20"/></svg>AMADEUS</div>
+<span class="edition">动 作 研 究 室</span>
+<div class="status"><i></i> 本地预览</div></header>
+<main>
+<section id="scene" aria-label="角色舞台">
+<div class="guide" aria-hidden="true"><i></i></div>
+<div class="stamp"><b id="number">01</b><span id="sceneLabel">PORTRAIT</span></div>
+<div class="topright"><button id="compare">对照原画</button><button class="icon" id="pause" title="暂停" aria-label="暂停"><svg viewBox="0 0 24 24" stroke="currentColor" fill="currentColor"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button></div>
+<canvas id="canvas" width="800" height="1000" role="img" aria-label="牧濑红莉栖的离线角色动画"></canvas>
+<div id="original" hidden><img src="portrait/source.png" alt="素材包正面原画"><div>原画</div></div>
+<div id="caption" role="status" hidden><span id="zh"></span><small id="ja"></small></div>
+<div class="angle" id="meter">0°</div>
+<div class="fileBadge" hidden id="badge"><svg viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h13l9 9v24H7z M19 3v10h10M12 20h12M12 25h9"/></svg></div>
+<div id="menu" hidden><strong>接到了，接下来呢？</strong><div><button data-op="open">打开</button><button data-op="bin">移入回收站</button><button data-op="return">还给我</button></div><small>仅演示，不会操作文件</small></div>
+<div id="message" role="alert" hidden></div>
+</section>
+<aside>
+<div class="intro"><small>SUBJECT　/　01</small><h1>牧濑红莉栖</h1><p>MAKISE KURISU</p></div>
+<nav aria-label="视图"><button id="portrait" aria-pressed="true">面部与语音</button><button id="full" aria-pressed="false">全身动作</button></nav>
+<div id="headControls">
+<div class="row"><h2>转头角度</h2><output id="degrees">0°</output></div>
+<input type="range" min="-24" max="24" value="0" step="1" id="yaw" aria-label="转头角度">
+<div class="rangeLabels"><span>左 72°</span><span>正面</span><span>右 72°</span></div>
+<div class="btns"><button id="sweep" class="primary">连续转头</button><button id="reset">回正</button></div>
+<label class="check"><input id="track" type="checkbox"> 跟随指针转头</label>
+<hr><div class="row"><h2>本机语音</h2><button class="plain" id="blink">眨眼</button></div>
+<div id="locale" class="segments"><button data-locale="ja-JP">日语</button><button data-locale="zh-CN">普通话</button><button data-locale="silent">静音</button></div>
+<div class="btns speak"><button id="say" class="primary">播放台词</button><button id="next">换一句</button></div>
+<p class="notes" id="sample"></p>
+</div>
+<div id="fullControls" hidden>
+<div class="row"><h2>移动</h2><button id="home" class="plain">回到中间</button></div>
+<div class="btns"><button data-move="-1">←　向左走</button><button data-move="1">向右走　→</button></div>
+<div class="row"><h2>原地互动</h2><button class="plain" id="fullSay">播放台词</button><button id="sequence" class="plain">连续演示</button></div>
+<div class="btns" id="moves"></div>
+<div id="parcel" draggable="true" tabindex="0" role="button" aria-label="点击或拖动示例文件到人物身上"><svg viewBox="0 0 36 40" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h13l9 9v24H7z M19 3v10h10M12 20h12M12 25h9"/></svg><div><b>实验笔记.txt</b><small>点一下，或拖到她身上</small></div></div>
+<p class="notes">安全演示。文件不会被读取、上传、移动或删除。</p>
+</div>
+</aside>
+</main>
+<footer><span id="tip">拖动人物或角度条，观察不同角度的眼睛和下颌。</span><span id="readout">二维帧播放</span></footer>
+</body>
+</html>

@@ -1,0 +1,200 @@
+// Extends Probe.cs.in. All display identities and obstacle snapshots are synthetic.
+partial class Host {
+    partial class Visibility {
+        class Desktop {
+            public Rectangle Work;
+            public bool Orbit;
+            public IntPtr Wallpaper;
+            public Func<IntPtr,bool> IsWallpaper;
+        }
+        class Reading { public Desktop Desktop; public int Start; public Rectangle[] Padded; }
+        class Reservation { public Rectangle Area; public Func<bool> StillValid; }
+        int observed;
+        bool available=true,selecting=false;
+        Desktop current;
+        Reading latest;
+        const int ExpireMs=1200;
+        static readonly Rectangle[] Empty=new Rectangle[0];
+        readonly List<Rectangle> bars=new List<Rectangle>();
+        readonly List<Reservation> reservations=new List<Reservation>();
+        int Age(int stamp) {return -stamp;}
+        /*PARTIAL*/
+        /*VALID*/
+        /*FRESH*/
+        /*OBSTACLES*/
+        /*FREE*/
+        /*INTERSECTS*/
+        /*CONTAINS*/
+        public void Set(Rectangle work,Rectangle[] icons,int age,bool valid,bool ring,bool lease) {
+            current=new Desktop {Work=work, Orbit=ring, Wallpaper=(IntPtr)1, IsWallpaper=h=>lease};
+            observed=0;
+            latest=icons==null?null:new Reading {Desktop=current, Start=-age, Padded=icons};
+            reservations.Clear();
+            if(!valid)reservations.Add(new Reservation {Area=Rectangle.Empty,StillValid=()=>false});
+        }
+    }
+    static class DesktopChrome {
+        /*INTERIOR*/
+    }
+    /*GAP*/
+    /*CHATSPACE*/
+    Rectangle priorCard,priorActor;
+    bool priorRing,OrbitEnabled,filmSpace=false;
+    float priorDpi;
+    void Layout(Rectangle[] boxes,int age=0,bool valid=true,bool ring=false,bool lease=true) {
+        desktopVisibility.Set(work,boxes,age,valid,ring,lease);
+        OrbitEnabled=ring;
+        Func<Rectangle,bool> free=desktopVisibility.Free;
+        bool show=true;
+        /*PICK*/
+        Place(composerCard);
+    }
+    string fingerprint="A";
+    void ReleaseNativeLayer(bool retainCard=false) {
+        priorCard=Rectangle.Empty;
+        Release(retainCard);
+    }
+    void Detach() {
+        /*DETACH*/
+    }
+    void MountAfterIdAccepted(string id,bool ready) {
+        /*RELEASE*/
+        /*SETID*/
+        if(!ready){Detach();return;}
+        /*COMMIT*/
+    }
+    void ToggleOff() {
+        chromeEnabled=false;
+        /*TOGGLE*/
+    }
+    class Notices { public int count; public void Notice(string message) {count++;} }
+    Notices access=new Notices();
+    int openAllowed;
+    void ActiveChromeGate(bool deliberate,bool explain) {
+        /*GATE*/
+        openAllowed++;
+    }
+    static readonly Rectangle[] clear=new Rectangle[0];
+    static Host Begin(float ratio) {
+        var h=new Host();
+        h.scale=ratio;
+        int w=(int)(1600*ratio);
+        h.work=new Rectangle(-w,-120,w,(int)(952*ratio));
+        h.nativeActor=new Rectangle(-w/2-(int)(100*ratio),-120+(int)(150*ratio),(int)(200*ratio),(int)(586*ratio));
+        h.Layout(clear);
+        for(int i=0;i<7;i++) {
+            h.chatBook.Ask("synthetic-only","mock");
+            h.chatBook.Finish("done","mock");
+        }
+        h.nativeChat=new Card(h.chatBook);
+        h.nativeChat.Reveal(h.work,h.nativeActor,ratio,false,h.composerCard,true);
+        h.nativeChat.Draft.Text="synthetic-only";
+        h.nativeChat.Index=5;
+        h.nativeChat.LoseFocus();
+        h.Retained(true);
+        return h;
+    }
+    void Retained(bool visible) {
+        Check(nativeChat!=null && !nativeChat.disposed && nativeChat.Expanded && nativeChat.Visible==visible &&
+              nativeChat.Draft.Text=="synthetic-only" && nativeChat.DraftVersion==1 && nativeChat.Index==5 && nativeChat.Activations==1 &&
+              nativeChat.Draft.FocusCalls==1 && nativeChat.Draft.Clears==0,"retention");
+        if(visible)Check(nativeChat.Bounds==composerCard && work.Contains(composerCard) &&
+                         !composerCard.IntersectsWith(nativeActor),"actual anchor");
+    }
+    void PrivateUntilVerified(Card original) {
+        Check(nativeChat==null && retryCard==original && retryCardOwner=="A" && !original.Visible &&
+              !original.disposed && original.Expanded && original.Draft.Text=="synthetic-only" &&
+              original.DraftVersion==1 && original.Draft.Clears==0 && original.Index==5 && original.Activations==1 && original.Draft.FocusCalls==1,
+              "private during mount");
+    }
+    void ExplicitInputAfterRecovery() {
+        var saved=nativeChat.DraftVersion;
+        nativeChat.Reveal(work,nativeActor,scale,false,composerCard,true);
+        Check(nativeChat.Visible && nativeChat.Expanded && nativeChat.DraftVersion==saved &&
+              nativeChat.Draft.Text=="synthetic-only" && nativeChat.Index==5 &&
+              nativeChat.Activations==2 && nativeChat.Draft.FocusCalls==2,"explicit refocus");
+    }
+    void Geometry() {
+        var first=composerCard;
+        Layout(null);Retained(false);
+        bool rejected=false;
+        try {
+            var wrongScreen=first;
+            wrongScreen.Offset(work.Width,0);
+            nativeChat.Reveal(work,nativeActor,scale,false,wrongScreen,false);
+        } catch(InvalidOperationException) {rejected=true;}
+        Check(rejected,"v2 rejects out-of-screen placement");
+        Retained(false);
+        Layout(clear);Retained(true);
+        Check(composerCard==first,"stable anchor");
+        Layout(clear,1200);Retained(false);
+        Layout(clear,1199);Retained(true);
+        Layout(clear,0,false);Retained(false);
+        Layout(clear);Retained(true);
+        Layout(new[]{work});Retained(false);
+        desktopVisibility.Reason="visible";
+        ActiveChromeGate(true,false);
+        Check(access.count==1 && openAllowed==0 && chatUntil==0,"blocked request remains noninteractive");
+        Layout(new[]{first});Retained(true);
+        ActiveChromeGate(true,false);
+        Check(openAllowed==1,"fresh safe slot accepts request");
+        Check(!first.IntersectsWith(composerCard),"avoid new blocker");
+        Layout(null,0,true,true,true);Retained(true);
+        Layout(null,0,true,true,false);Retained(false);
+        Layout(clear);Retained(true);
+    }
+    static void Recovery() {
+        foreach(float s in new[]{1f,1.25f,1.5f,2f})Begin(s).Geometry();
+        Console.WriteLine("PASS geometry: 4 DPIs, negative origin, missing/expired snapshot, invalid reservation, full obstacle, relocated card, lost ring lease");
+        var same=Begin(1);
+        var sameCard=same.nativeChat;
+        same.Detach();same.Retained(false);
+        for(int i=0;i<3;i++){
+            same.MountAfterIdAccepted("A",false);
+            same.PrivateUntilVerified(sameCard);
+        }
+        same.MountAfterIdAccepted("A",true);
+        same.Layout(null);same.Retained(false);
+        same.Layout(clear);same.Retained(true);
+        same.ExplicitInputAfterRecovery();
+        Check(!SameCardTarget(null,null) && !SameCardTarget("A","B"),"unknown or different display");
+        Console.WriteLine("PASS recovery: three failures on A, passive restore, focus only on explicit input");
+        var other=Begin(1);
+        var otherCard=other.nativeChat;
+        other.MountAfterIdAccepted("B",true);
+        other.Layout(clear);
+        Check(other.nativeChat==null && other.retryCard==null && otherCard.disposed,"no unsolicited cross-display draft");
+        var closing=Begin(1);
+        var closingCard=closing.nativeChat;
+        closing.MountAfterIdAccepted("B",false);
+        closing.closed=true;closing.ReleaseNativeLayer();
+        Check(closing.retryCard==null && closingCard.disposed,"dispose private retry on close");
+        Console.WriteLine("PASS isolation: success on B or exit clears the original parked card");
+        var failed=Begin(1);
+        var card=failed.nativeChat;
+        for(int i=0;i<3;i++) {
+            failed.MountAfterIdAccepted("B",false);
+            failed.Layout(clear);
+            failed.PrivateUntilVerified(card);
+        }
+        failed.MountAfterIdAccepted("A",true);
+        Check(failed.nativeChat==card && failed.retryCard==null && failed.retryCardOwner==null,"same card restored");
+        failed.Layout(new[]{failed.work});failed.Retained(false);
+        failed.Layout(clear);failed.Retained(true);
+        failed.ExplicitInputAfterRecovery();
+        Console.WriteLine("PASS switch: A survives three failed B mounts, restores only after verified A has space");
+        var toggle=Begin(1);
+        toggle.Layout(new[]{toggle.work});toggle.Retained(false);
+        toggle.ToggleOff();
+        toggle.Retained(false);
+        toggle.chromeEnabled=true;
+        toggle.Layout(clear);toggle.Retained(true);
+        toggle.ToggleOff();toggle.Retained(false);
+        toggle.chromeEnabled=true;
+        toggle.Layout(null);toggle.Retained(false);
+        toggle.Layout(clear);toggle.Retained(true);
+        toggle.ExplicitInputAfterRecovery();
+        Console.WriteLine("PASS toggle: hidden and visible cards survive controls off/on, explicit refocus works");
+    }
+    public static void Main(){Recovery();}
+}

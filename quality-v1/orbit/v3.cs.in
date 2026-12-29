@@ -1,0 +1,310 @@
+// .NET Framework C# 5. All handles, clocks, clicks and targets are synthetic.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using Unit.Amadeus.OrbitV2;
+using Unit.Amadeus.OrbitV3;
+
+@@pure@@
+
+namespace Unit.Amadeus.OrbitV2 {
+    sealed class OrbitEntry {
+        internal Bitmap Icon;
+        internal string Id, Label="Fixture";
+        internal Rectangle Ink=new Rectangle(0,0,64,64);
+    }
+}
+
+sealed class Probe {
+    static int checks,failed;
+    static void Check(bool ok) { ++checks; if (!ok) ++failed; }
+    static void Print(string key,int value) { Console.WriteLine(key+"="+value); }
+    static string[] Ids(int n) {
+        var ids=new string[n];
+        for(int i=0;i<n;i++) ids[i]=(i+1).ToString("x32");
+        return ids;
+    }
+    static class DesktopChrome {
+        @@inner@@
+    }
+    @@chat@@
+    sealed class Clock { internal long ElapsedMilliseconds; }
+    sealed class Lease {
+        internal bool Live=true;
+        internal bool Check(bool strict) { return Live; }
+        internal bool SelectionClear() { return true; }
+    }
+    sealed class Catalog {
+        internal int Opens;
+        internal readonly List<OrbitEntry> Items=new List<OrbitEntry>();
+        internal bool Open(string id,IntPtr handle,Func<bool> stillValid) {
+            if(!stillValid() || handle!=IntPtr.Zero) return false;
+            ++Opens;
+            return true;
+        }
+    }
+    static class SystemInformation { internal static Size DragSize=new Size(8,8); }
+    static class OrbitVisual { internal static int Part(Rectangle r,Point p) { return -1; } }
+    static class DriftBar {
+        internal static string Counter(DriftMotion motion) { return "control"; }
+        internal static Bitmap Bar(DriftMotion motion,int part) { throw new NotSupportedException(); }
+    }
+    // Emulate the presentation boundary, not HWND hit testing or the compositor.
+    sealed class OrbitWindow {
+        internal int Index, Frames, DownFrames, Repaints, FirstAlpha=-1;
+        internal int MinAlpha=255,MaxAlpha;
+        internal Rectangle Box;
+        internal IntPtr Handle=IntPtr.Zero;
+        internal bool Interactive, Shown, Under=true;
+        internal string Last;
+        internal OrbitWindow(int i,IntPtr p,Action<OrbitWindow,int,Point,bool> callback) { Index=i; }
+        internal static bool DesktopOrHost() { return true; }
+        internal bool UnderPointer() { return Under; }
+        internal void Dispose() { Shown=false; }
+        internal void Hide() { Shown=false; }
+        internal void Present(Rectangle box,string key,Func<Bitmap> painter,byte alpha) {
+            ++Frames;
+            Box=box; Shown=true;
+            if(FirstAlpha<0) FirstAlpha=alpha;
+            MinAlpha=Math.Min(MinAlpha,alpha);
+            MaxAlpha=Math.Max(MaxAlpha,alpha);
+            if(Index>=0 && key.Contains("-True-")) ++DownFrames;
+            if(key==Last) return;
+            Last=key;
+            if(Index>=0) using(var b=painter()) {
+                Check(b.Size==Box.Size);
+                ++Repaints;
+            }
+        }
+    }
+    readonly Clock clock=new Clock();
+    readonly Catalog catalog=new Catalog();
+    readonly Lease lease=new Lease();
+    readonly Dictionary<int,OrbitWindow> tiles=new Dictionary<int,OrbitWindow>();
+    readonly IntPtr pointer=IntPtr.Zero;
+    readonly OrbitWindow bar=new OrbitWindow(-2,IntPtr.Zero,null), plate=new OrbitWindow(-1,IntPtr.Zero,null);
+    readonly Rectangle monitor=new Rectangle(0,0,3200,2000), work=new Rectangle(0,140,3200,1640),
+        actor=new Rectangle(1342,340,516,1180),chat=new Rectangle(2280,508,880,824);
+    readonly float scale=2;
+    readonly DriftMotion motion;
+    bool Active=true,Enabled=true,stopping,disposed,fault,painting,paused,powerSave,reduceMotion;
+    long observed,settled;
+    int labelled=-1,lastTarget=-1,lastPress=-1,lastPart=-1,part=-1,downPart=-1,looking=-1;
+    DriftSlot[] labelFrame,lastFrame;
+    Rectangle caption;
+    bool lastReady,lastPaused;
+    int gazes,resets;
+    void gaze(double x,double y) {
+        if(double.IsNaN(x) && double.IsNaN(y)) ++resets;
+        else { ++gazes; Check(x>=0 && x<=1 && y>=0 && y<=1); }
+    }
+    bool permitted() { return true; }
+    void Suspend() { Active=false; }
+    void Disable() { Enabled=false; }
+    void Refresh() { Check(false); }
+    void Fail(string message) { Check(false); Active=false; }
+    void notice(string message) { Check(false); }
+
+@@methods@@
+
+    Probe(CurrentStyle style,int count,Bitmap icon) {
+        var ids=Ids(count);
+        foreach(string id in ids) catalog.Items.Add(new OrbitEntry {Id=id,Icon=icon});
+        var layout=DriftLayout.Create(work,actor,chat,scale,68,ids,style);
+        Check(layout!=null && layout.OpenWater);
+        motion=new DriftMotion(layout,count,132,0);
+        Paint(0);
+    }
+    void Frame(int ms) {
+        clock.ElapsedMilliseconds=ms;
+        if(ms-observed>=200) observed=ms;
+        Tick(null,EventArgs.Empty);
+    }
+    void Signal(int ms,int msg,bool trusted=true) {
+        clock.ElapsedMilliseconds=ms;
+        var tile=tiles[0];
+        Receive(tile,msg,new Point(tile.Box.X+68,tile.Box.Y+68),trusted);
+    }
+    // Compare every motion style on a common clock. Count completed revolutions
+    // from actual sampled centers, independently of the layout's private split.
+    void Track(string name,int expected) {
+        const int count=14;
+        var prev=new double[count]; var winding=new double[count];
+        var nearest=new double[count]; var farthest=new double[count];
+        var last=new Point[count]; double peak=0;
+        for(int ms=0;ms<=180000;ms+=32) {
+            if(ms>0) Frame(ms);
+            Check(tiles.Count==count && motion.Page==0);
+            for(int i=0;i<count;i++) {
+                var tile=tiles[i]; var b=tile.Box;
+                Check(tile.Shown && tile.Interactive && work.Contains(b) && !actor.IntersectsWith(b)
+                    && !chat.IntersectsWith(b) && !motion.Layout.Pager.IntersectsWith(b));
+                for(int j=0;j<i;j++) Check(!tiles[j].Box.IntersectsWith(b));
+                double x=(b.Left+b.Width*.5-actor.Left-actor.Width*.5)/scale;
+                double y=(b.Top+b.Height*.5-actor.Top-actor.Height*.5)/scale;
+                double r=Math.Sqrt(x*x+y*y), angle=Math.Atan2(y,x);
+                if(ms==0) nearest[i]=r;
+                else {
+                    double diff=angle-prev[i];
+                    winding[i]+=Math.Atan2(Math.Sin(diff),Math.Cos(diff));
+                    double dx=b.X-last[i].X,dy=b.Y-last[i].Y;
+                    peak=Math.Max(peak,Math.Sqrt(dx*dx+dy*dy)/scale);
+                }
+                nearest[i]=Math.Min(nearest[i],r); farthest[i]=Math.Max(farthest[i],r);
+                last[i]=b.Location; prev[i]=angle;
+            }
+        }
+        int full=0,constantAlpha=0,unchanged=0,firstOpaque=0;
+        for(int i=0;i<count;i++) {
+            if(Math.Abs(winding[i])>=2*Math.PI) ++full;
+            Check(farthest[i]-nearest[i]>5);
+            if(tiles[i].MinAlpha==tiles[i].MaxAlpha) ++constantAlpha;
+            if(tiles[i].FirstAlpha==255) ++firstOpaque;
+            if(tiles[i].Repaints==1) ++unchanged;
+        }
+        Check(full==expected && Math.Abs(motion.Elapsed-180)<.0001);
+        Print(name+"_full_turns_at_least_one",full);
+        Print(name+"_local_only",count-full);
+        if(name=="tide") Print("tide_full_revolution_gap",count-full);
+        Print(name+"_peak_step_millidip",(int)Math.Round(peak*1000));
+        Print(name+"_nearest_first_dip",(int)Math.Round(nearest[0]));
+        Print(name+"_farthest_first_dip",(int)Math.Round(farthest[0]));
+        Print(name+"_constant_alpha",constantAlpha);
+        Print(name+"_start_alpha_255",firstOpaque);
+        Print(name+"_unchanged_art",unchanged);
+    }
+
+    // The time between down and up is varied while pointer, identity, and
+    // confirmation results stay identical. No input events are sent to the OS.
+    static void Presses(Bitmap icon) {
+        int missed=0,longShown=0,missReduced=0,allowed=0,denied=0;
+        for(int phase=1;phase<90;phase++) {
+            for(int k=0;k<4;k++) {
+                if(k!=3 && phase>=32) continue;
+                var f=new Probe(CurrentStyle.Tide,1,icon);
+                int interval=k==3 ? 90:32;
+                f.reduceMotion=k==3; f.motion.Paused=k==3;
+                f.Signal(0,0x200);
+                for(int j=1;j<=3;j++) f.Frame(interval*j);
+                int start=interval*3+phase;
+                int end=start+(k==1 ? 50 : k==3 ? 45:16);
+                f.Signal(start,0x201,k!=2);
+                for(int t=interval*4;t<end;t+=interval) f.Frame(t);
+                f.Signal(end,0x202);
+                f.Frame(((end+interval-1)/interval)*interval);
+                Check(f.motion.Pressed==DriftMotion.None && f.Active);
+                if(k==2) {
+                    Check(f.catalog.Opens==0 && f.tiles[0].DownFrames==0); ++denied;
+                } else {
+                    Check(f.catalog.Opens==1); ++allowed;
+                    if(k==0 && f.tiles[0].DownFrames==0) ++missed;
+                    if(k==1 && f.tiles[0].DownFrames>0) ++longShown;
+                    if(k==3 && f.tiles[0].DownFrames==0) ++missReduced;
+                }
+            }
+        }
+        Check(longShown==31);
+        Print("accepted_mock",allowed); Print("untrusted_down_blocked",denied);
+        Print("long_press_visible",longShown);
+        Print("short_press_feedback_gap",missed);
+        Print("reduced_press_feedback_gap",missReduced);
+    }
+    void Hover(bool reduced) {
+        reduceMotion=reduced; motion.Paused=reduced;
+        var b=tiles[0].Box;
+        Signal(1,0x200);
+        Frame(32); Frame(64); Check(gazes==0 && !plate.Shown);
+        Frame(96); Check(gazes==(reduced ? 0:1) && plate.Shown && b==tiles[0].Box);
+        Signal(100,0x2a3);
+        Frame(128); Frame(160); Frame(192); Frame(224); Frame(256);
+        Check(!plate.Shown && resets==(reduced ? 0:1) && b==tiles[0].Box && motion.Elapsed==0);
+        for(int ms=288;ms<=896;ms+=32) Frame(ms);
+        Check(reduced ? (motion.Elapsed==0 && b==tiles[0].Box) : motion.Elapsed>.35 && b!=tiles[0].Box);
+    }
+    void PageEntry() {
+        var first=tiles[0];
+        Check(motion.Layout.PageCount>1);
+        motion.Step(1,1); Frame(32);
+        int n=0;
+        foreach(var pair in tiles) {
+            if(pair.Value.FirstAlpha==255) ++n;
+            Check(pair.Key>=motion.Layout.Capacity);
+        }
+        Check(!first.Shown && !Current(first));
+        Print("next_page_count",tiles.Count); Print("next_page_first_alpha_255",n);
+    }
+    // Synthetic host input. Reference actor rectangles are explicit, not a
+    // measured WebView layout. DesktopChrome's actual reservation logic is used.
+    static void Room(string name,int width,int height,int actorWidth,int actorHeight,int top) {
+        var screen=new Rectangle(0,0,width,height-48);
+        var work=DesktopChrome.Interior(screen,1);
+        var actor=new Rectangle((width-actorWidth)/2,top,actorWidth,actorHeight);
+        var chat=ChatSpace(screen,actor,1,r=>true,true,new Rectangle[0]);
+        var layout=DriftLayout.Create(work,actor,chat,1,68,Ids(14),CurrentStyle.Tide);
+        Check(!chat.IsEmpty && work.Contains(chat) && layout!=null);
+        var motion=new DriftMotion(layout,14,132,0);
+        var slots=motion.Slots();
+        var sideChanges=new HashSet<int>();
+        for(int t=32;t<=180000;t+=32) {
+            motion.Advance(t,false);
+            var frame=motion.Slots();
+            Check(frame.Length==slots.Length);
+            for(int i=0;i<frame.Length;i++) {
+                var box=frame[i].Bounds;
+                Check(work.Contains(box) && !actor.IntersectsWith(box) && !chat.IntersectsWith(box)
+                    && !layout.Pager.IntersectsWith(box));
+                for(int j=0;j<i;j++) Check(!frame[j].Bounds.IntersectsWith(box));
+                if((slots[i].Bounds.Left+34<width/2)!=(box.Left+34<width/2)) sideChanges.Add(i);
+            }
+        }
+        Print(name+"_open",layout.OpenWater?1:0);
+        Print(name+"_visible",slots.Length);
+        Print(name+"_crossed_centerline",sideChanges.Count);
+        Print(name+"_top_space",actor.Top-work.Top);
+        if(name=="compact_72") Print("compact_centerline_gap",slots.Length-sideChanges.Count);
+    }
+    static int Luma(Color c) { return (2126*c.R+7152*c.G+722*c.B+5000)/10000; }
+    static void Artwork(Bitmap icon) {
+        var item=new OrbitEntry { Icon=icon };
+        int changed=0, pixels=0, centerAlpha=0,centerLuma=0;
+        foreach(int size in new[]{68,85,102,119,136,153,170,204}) {
+            using(var idle=DriftArt.Tile(item,size,0,false))
+            using(var hover=DriftArt.Tile(item,size,1,false))
+            using(var down=DriftArt.Tile(item,size,1,true)) {
+                int center=size/2;
+                foreach(var image in new[]{idle,hover,down}) {
+                    var c=image.GetPixel(center,center);
+                    centerAlpha=c.A;centerLuma=Luma(c);
+                    Check(centerAlpha==255 && centerLuma==128 && image.GetPixel(0,0).A==0);
+                }
+                for(int x=0;x<size;x++) for(int y=0;y<size;y++) {
+                    var a=idle.GetPixel(x,y); var b=hover.GetPixel(x,y); var c=down.GetPixel(x,y);
+                    Check((a.A==0)==(b.A==0) && (b.A==0)==(c.A==0));
+                    ++pixels;
+                    if(a.ToArgb()!=b.ToArgb() && b.ToArgb()!=c.ToArgb()) ++changed;
+                }
+            }
+        }
+        Check(changed>0);
+        Print("alpha_footprint_pixels",pixels);
+        Print("changed_surface_pixels",changed);
+        Print("center_alpha",centerAlpha); Print("center_luma",centerLuma);
+    }
+    static void Main() {
+        using(var icon=new Bitmap(64,64,PixelFormat.Format32bppPArgb)) {
+            using(var g=Graphics.FromImage(icon)) g.FillEllipse(Brushes.Gray,0,0,64,64);
+            new Probe(CurrentStyle.Quiet,14,icon).Track("quiet",14);
+            new Probe(CurrentStyle.Tide,14,icon).Track("tide",10);
+            new Probe(CurrentStyle.Swell,14,icon).Track("swell",8);
+            new Probe(CurrentStyle.Tide,30,icon).PageEntry();
+            Room("compact_72",1366,768,140,420,103);
+            Room("compact_58",1366,768,112,339,154);
+            Room("large_72",1920,1080,216,645,141);
+            new Probe(CurrentStyle.Tide,1,icon).Hover(false);
+            new Probe(CurrentStyle.Tide,1,icon).Hover(true);
+            Presses(icon); Artwork(icon);
+        }
+        Print("assertions",checks); Print("failed",failed);
+    }
+}

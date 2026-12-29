@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Amadeus · 日语对白听审</title>
+<style>
+:root {color-scheme:light;--ink:#222831;--quiet:#5b616b;--red:#922838;--paper:#f8f6f0;--rule:#ddd9d0}
+* {box-sizing:border-box}
+body {background:var(--paper);color:var(--ink);max-width:1100px;margin:0 auto;padding:32px 5vw 70px;font:15px/1.6 "Microsoft YaHei UI","Yu Gothic UI",sans-serif}
+header {border-top:4px solid var(--red);padding-top:18px}
+h1 {font-size:clamp(24px,4vw,38px);margin:7px 0;letter-spacing:.03em}
+p {color:var(--quiet);margin:7px 0}
+small {font:600 13px/1.6 Consolas,monospace;color:var(--red);letter-spacing:.13em}
+nav {display:flex;gap:8px;flex-wrap:wrap;padding:14px 0;align-items:center;background:var(--paper);border-bottom:1px solid var(--rule)}
+button,select,input {font:inherit;border:1px solid #cbc4ba;border-radius:6px;background:#fff;color:var(--ink);padding:6px 10px}
+button {cursor:pointer;font-weight:bold}
+button[aria-pressed=true],#save {background:var(--red);color:white;border-color:var(--red)}
+#count {color:var(--quiet);margin-left:auto}
+main {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:15px;padding-top:16px}
+article {background:#fffefb;border:1px solid var(--rule);padding:18px;border-radius:12px}
+article.playing {outline:2px solid var(--red)}
+.top {color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+.top b {color:var(--red)}
+.line {min-height:120px;font-family:"Yu Gothic UI","Microsoft YaHei",sans-serif;font-size:19px;padding:14px 0}
+.zh {color:var(--quiet);font-size:15px;margin-top:6px}
+audio {display:block;width:100%;height:42px}
+.controls {display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:14px}
+label {display:block;color:var(--quiet);font-size:14px;line-height:2}
+input {display:block;width:100%;font-size:15px;line-height:1.5}
+article>label {margin-top:8px}
+</style>
+<header>
+<small>AMADEUS　/　2011　/　02–05</small>
+<h1>红莉栖 · 日语对白</h1>
+<p><strong><!--SUMMARY--></strong>　原集时间定位 · 单声道 WAV · 44.1 kHz</p>
+<p>“用户确认保留”记录你的选片结果。日文、中文意译和情绪均为草稿。试听结果与播放、训练许可分开记录。</p>
+<p>录音只在点击播放后读取。修改暂存在本页，关闭前可导出复核记录。原音频保持不变。</p>
+</header>
+<nav aria-label="筛选集数">
+<button data-filter="all" aria-pressed="true">全部</button>
+<!--FILTERS-->
+<span id="count" aria-live="polite"></span><button id="save">导出复核记录</button>
+</nav>
+<main><!--CARDS--></main>
+<script>
+const list=Array.from(document.querySelectorAll("article"));
+const ui=(card,cls)=>card.querySelector("."+cls);
+function update(){
+  const n=list.filter(c=>ui(c,"status").value!=="pending").length;
+  document.querySelector("#count").textContent="已标记 "+n+" / "+list.length;
+}
+for(const card of list){
+  const audio=card.querySelector("audio");
+  audio.addEventListener("play",()=>{
+    for(const other of list) if(other!==card) other.querySelector("audio").pause();
+    card.classList.add("playing");
+  });
+  audio.addEventListener("pause",()=>card.classList.remove("playing"));
+  ui(card,"status").addEventListener("change",update);
+}
+const filters=document.querySelectorAll("[data-filter]");
+for(const btn of filters)btn.addEventListener("click",()=>{
+  for(const b of filters)b.setAttribute("aria-pressed",b===btn);
+  for(const card of list){
+    card.hidden=btn.dataset.filter!=="all"&&card.dataset.ep!==btn.dataset.filter;
+    if(card.hidden)card.querySelector("audio").pause();
+  }
+});
+document.querySelector("#save").addEventListener("click",()=>{
+  const rows=list.map(c=>({id:c.dataset.id,transcript_ja:ui(c,"ja").value,
+    emotion:ui(c,"mood").value,listening_review:ui(c,"status").value,note:ui(c,"note").value}));
+  const a=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:"application/json"}));
+  a.href=url;a.download="amadeus-listening-review.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+});
+update();
+</script>
+</html>

@@ -1,0 +1,53 @@
+// Only virtual input, a simulated pending read and a disposable placeholder.
+using System;
+class Expiry {
+    @limits
+    class Reading {public int Start;public object Desktop;public int? Tested;public bool Hit;public object Raw=new object();}
+    class ReadTask { public bool IsCompleted; public Reading Result; }
+    class Panel { public string Operation;public bool TestRunning;public bool gone;public int Bounds;public void Dispose(){gone=true;} }
+    object d=new object();
+    string reason;
+    bool cooling,hit,wasShowing=true,revoked;
+    int clock,hitAt,nextTry,observed;
+    int? tested;
+    Panel preferences=new Panel();
+    ReadTask pending;
+    Reading latest;
+    int Age(int t){return clock-t;}
+    void Start(object id,object hover){pending=new ReadTask{Result=new Reading{Desktop=id,Start=clock}};}
+    bool CheckInput(object id,bool prior){reason="visible";return true;}
+    bool free(int b){return true;}
+    void RevokePending(object any){revoked=true;}
+    @close
+    bool Observe(){
+        @observe
+    }
+    bool Tick(int now) {
+        clock=now;
+        bool show=Observe();
+        @hide
+        return show;
+    }
+    bool Run(bool timely) {
+        var original=preferences;
+        latest=new Reading{Desktop=d,Start=0};
+        if(!Tick(500)||pending!=null||!Tick(800)||pending==null||!Tick(1199)||original.gone)return false;
+        pending.IsCompleted=timely;
+        if(timely) return Tick(1200)&&!original.gone&&preferences==original&&!revoked;
+        if(Tick(1200)||reason!="icons-expired")return false;
+        pending.IsCompleted=true;
+        if(!Tick(1329)||reason!="visible"||revoked)return false;
+        if(original.gone&&preferences==null) {
+            Console.WriteLine("OBSERVED pending refresh at age 1200 ms denies chrome and disposes preferences; eligible again at 1329 ms with no panel");
+            return true;
+        }
+        if(original.gone||preferences!=original)return false;
+        Console.WriteLine("PASS synthetic transient expiry preserves preferences");
+        return true;
+    }
+    static int Main(){
+        if(!new Expiry().Run(true)||!new Expiry().Run(false))return 2;
+        Console.WriteLine("PASS synthetic timely icon refresh preserves preferences");
+        return 0;
+    }
+}

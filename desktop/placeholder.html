@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声纹球 · 占位演示</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --amber: #ffca83;
+    --edge: clamp(14px, 4.8vmin, 64px);
+  }
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #10141e radial-gradient(ellipse 79vmin 63vmin at 50% 47%, #252331, #141925 64%, #10141e);
+    color: #fff3da;
+    font: 500 clamp(12px, 2.5vmin, 25px)/1.4 "Microsoft YaHei UI", sans-serif;
+    user-select: none;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, #b7c7df24 0.8px, transparent 1px) center / 6vmin 6vmin;
+    mask-image: radial-gradient(ellipse 85vmin 72vmin, transparent 12%, black 68%, transparent);
+  }
+  canvas {
+    position: fixed;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+    width: min(100vw, 133vh);
+    height: min(70vw, 93.1vh);
+  }
+  header, output { position: fixed; display: flex; align-items: center; }
+  header {
+    inset: var(--edge) var(--edge) auto;
+    gap: .7em;
+    letter-spacing: .14em;
+    color: #e1dfd9;
+  }
+  header svg { color: var(--amber); width: 1.65em; height: 1.3em; }
+  header small {
+    margin-left: auto;
+    font: .92em Consolas, monospace;
+    letter-spacing: .18em;
+    color: #acb5c6;
+  }
+  output {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: var(--edge);
+    gap: .68em;
+    white-space: nowrap;
+    font-size: 1.12em;
+    letter-spacing: .18em;
+  }
+  output::before {
+    content: "";
+    width: .44em;
+    height: .44em;
+    border-radius: 50%;
+    background: var(--signal, var(--amber));
+    box-shadow: 0 0 .75em var(--signal, var(--amber));
+  }
+  @media (max-height: 230px) { :root { --edge: 6px; } header small { display: none; } }
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<header>
+  <svg viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+    <path d="M1 7v2m4-5v8M9 1v14m4-11v8m4-6v4m4-3v2"/>
+  </svg>
+  占位演示
+  <small lang="en">SIGNAL / 01</small>
+</header>
+<output aria-live="polite">待机</output>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const status = document.querySelector('output');
+  const { sin, cos, PI } = Math;
+  const tau = 2 * PI;
+  const ivory = '#fff1cf', gold = '#ffbe6c', coral = '#ff8871';
+  const modes = {
+    idle:      { label: '待机',   color: gold,  speed: .52, level: .09 },
+    listening: { label: '聆听中', color: ivory, speed: .86, level: .18 },
+    thinking:  { label: '思考中', color: gold,  speed: 1.9, level: .05 },
+    speaking:  { label: '回应中', color: coral, speed: 1.3, level: .36 }
+  };
+  let mode = modes.idle, action = 'none', actionStart = 0;
+  window.addEventListener('amadeus:state', ({ detail }) => {
+    if (!detail || !Object.hasOwn(modes, detail.state)) return;
+    mode = modes[detail.state];
+    status.textContent = mode.label;
+    status.style.setProperty('--signal', mode.color);
+    if (['wave', 'raise_hand', 'nod'].includes(detail.action)) {
+      action = detail.action;
+      actionStart = performance.now();
+    }
+  });
+
+  // All geometry uses a radius of 100. Limit backing-store size on high-DPI displays.
+  let halo, spark;
+  function resize() {
+    const width = canvas.getBoundingClientRect().width;
+    canvas.width = Math.max(1, Math.min(2800, Math.round(width * devicePixelRatio)));
+    canvas.height = Math.round(canvas.width * .7);
+    const unit = canvas.width / 400;
+    ctx.setTransform(unit, 0, 0, unit, canvas.width / 2, canvas.height / 2);
+    ctx.lineCap = 'round';
+    halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 129);
+    halo.addColorStop(0, '#ffac543b');
+    halo.addColorStop(.61, '#ff83521b');
+    halo.addColorStop(.75, '#ff993529');
+    halo.addColorStop(1, '#ff7c3800');
+    spark = ctx.createRadialGradient(0, 0, 0, 0, 0, 16);
+    spark.addColorStop(0, '#fff5d7e8');
+    spark.addColorStop(.2, '#ffbd6c8a');
+    spark.addColorStop(1, '#ff7a3100');
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function stroke(color, alpha, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.globalAlpha = alpha;
+    ctx.stroke();
+  }
+  function dot(x, y, radius, color, alpha) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, tau);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+  }
+
+  // Stationary angular scale and four registration marks.
+  const ticks = new Path2D();
+  for (let i = 0; i < 120; i++) {
+    const a = tau * i / 120;
+    const r = i % 10 === 0 ? 120 : i % 5 === 0 ? 117 : 115;
+    ticks.moveTo(113 * cos(a), 113 * sin(a));
+    ticks.lineTo(r * cos(a), r * sin(a));
+  }
+  for (const x of [-171, 171]) for (const y of [-70, 70]) {
+    ticks.moveTo(x - 3, y);
+    ticks.lineTo(x + 3, y);
+    ticks.moveTo(x, y - 3);
+    ticks.lineTo(x, y + 3);
+  }
+  function dial(phase) {
+    ctx.strokeStyle = '#e4d6bd';
+    ctx.globalAlpha = .46;
+    ctx.lineWidth = .65;
+    ctx.stroke(ticks);
+    if (mode === modes.thinking) {
+      for (let i = 0; i < 3; i++) {
+        const a = phase * 1.45 + i * tau / 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 108, a - .65, a);
+        stroke(gold, .78, 1.1);
+        dot(108 * cos(a), 108 * sin(a), 1.65, ivory, 1);
+      }
+    } else if (mode === modes.listening) {
+      for (let i = 0; i < 2; i++) {
+        const progress = (phase * .8 + i / 2) % 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, 133 - 34 * progress, 0, tau);
+        stroke(ivory, .55 * sin(PI * progress), .9);
+      }
+    }
+  }
+  function orbit(phase, tilt, radius, color) {
+    ctx.save();
+    ctx.rotate(tilt);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius, 39, 0, 0, tau);
+    stroke(color, .27, .55);
+    for (let i = 0; i < 64; i++) {
+      const a = phase + i * 2.39996;
+      const jitter = i % 8 === 0 ? 0 : 7 * sin(i * 37.9);
+      const x = (radius + jitter) * cos(a), y = (39 + jitter) * sin(a);
+      const depth = .67 + .32 * sin(a);
+      if (i % 16 === 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        dot(0, 0, 16, spark, depth);
+        ctx.restore();
+      }
+      dot(x, y, i % 16 === 0 ? 1.5 : .48 + .26 * depth, i % 8 ? color : ivory, depth);
+    }
+    ctx.restore();
+  }
+
+  // Project gently rippling latitude circles onto a tilted sphere.
+  function sphere(phase, amplitude) {
+    ctx.save();
+    ctx.rotate(-.23 + .11 * sin(.7 * phase));
+    const tilt = .37 + .14 * cos(phase);
+    const ct = cos(tilt), st = sin(tilt);
+    for (let j = 1; j < 29; j++) {
+      const latitude = PI * j / 29;
+      const radius = 95 * sin(latitude), y = 95 * cos(latitude);
+      ctx.beginPath();
+      for (let i = 0; i <= 112; i++) {
+        const a = tau * i / 112;
+        const ripple = sin(3 * a + 2 * phase + .31 * j) + .5 * sin(5 * a - phase + j * .17);
+        const r = radius * (1 + (.028 + amplitude * .07) * ripple);
+        ctx.lineTo(r * cos(a), y * ct + r * (st * sin(a) + .053 * ripple));
+      }
+      ctx.closePath();
+      stroke(j <= 7 ? coral : j > 19 ? ivory : gold, .35 + .18 * cos(j * .55 + phase), .7);
+    }
+    ctx.restore();
+  }
+  function waveform(phase, amplitude) {
+    for (let j = -4; j <= 4; j++) {
+      ctx.beginPath();
+      for (let i = -120; i <= 120; i++) {
+        const x = i / 120;
+        const envelope = (1 - x * x) ** 3;
+        const wave = sin(13 * x - phase * 3 + j * .27) + .45 * sin(22 * x + phase * 2);
+        ctx.lineTo(161 * x, envelope * (amplitude * 85 * wave + j * 1.55));
+      }
+      stroke(j === 0 ? ivory : j < 0 ? mode.color : gold, j === 0 ? .98 : .33, j === 0 ? 1.35 : .72);
+    }
+  }
+  let phase = 0, last = performance.now(), level = modes.idle.level;
+  function frame(now) {
+    const dt = Math.min(.2, Math.max(0, (now - last) / 1000));
+    last = now;
+    phase += dt * mode.speed;
+    const beat = mode === modes.speaking ? .68 + .22 * sin(phase * 8) + .1 * sin(phase * 17) : 1;
+    level += (mode.level * beat - level) * (1 - Math.exp(-10 * dt));
+    const p = Math.max(0, Math.min(1, (now - actionStart) / 1150));
+    const pulse = sin(PI * p) ** 2;
+    const wave = action === 'wave' ? pulse * sin(2 * tau * p) : 0;
+    const lift = action === 'raise_hand' ? -18 * pulse : 0;
+    const nod = action === 'nod' ? 13 * pulse * sin(3 * PI * p - PI) : 0;
+
+    ctx.clearRect(-201, -141, 402, 282);
+    dial(phase);
+    ctx.save();
+    ctx.translate(wave * 12, lift + nod);
+    ctx.rotate(wave * .18);
+    const breath = 1 + .035 * sin(phase * 2.4);
+    ctx.scale(breath, breath * (1 - nod * .008));
+    dot(0, 0, 129, halo, 1);
+    orbit(phase * .56, -.33, 154, gold);
+    orbit(-phase * .41, .32, 137, coral);
+    sphere(phase, level);
+    waveform(phase, level);
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Amadeus · 环绕图标离线演示（合成清单，不会启动程序）</title>
+  <link rel="stylesheet" href="../avatar/kurisu2d/style.css">
+  <style>
+    body { background:linear-gradient(#0a163528,#06173920 54%,#05143149),url(../desktop/wallpaper/dusk.png) center/cover,#203855 }
+    #cue { position:fixed; bottom:7%; width:max-content; max-width:75vw; left:50%; transform:translateX(-50%);
+      color:#ffefcd; padding:.6em 1.25em; background:#0a142de8; border-radius:2em; font-size:16px;
+      text-shadow:0 1px 4px #010615; pointer-events:none; z-index:52 }
+    #cue:empty { display:none }
+  </style>
+  <script defer src="out/bundle.js"></script>
+  <script defer src="out/fixture.js"></script>
+  <script defer src="pointers.js"></script>
+  <script defer src="layout.js"></script>
+  <script defer src="orbit.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body data-state="idle" data-action="none" data-pickup="clear" data-motion="home" data-walk="false">
+  <main>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <canvas id="tile" aria-hidden="true" hidden></canvas>
+    <canvas id="actor" role="img" aria-label="Amadeus"></canvas>
+    <div id="caption" dir="auto" aria-live="polite" hidden></div>
+    <p id="error" role="alert" hidden>未找到本地立绘，请重新构建演示。</p>
+  </main>
+  <output id="cue" aria-live="polite"></output>
+</body>
+</html>

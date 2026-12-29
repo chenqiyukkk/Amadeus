@@ -1,0 +1,5 @@
+runs/
+dist/
+quality/*.png
+quality/*.jpg
+*.mp4
