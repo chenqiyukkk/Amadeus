@@ -34,7 +34,7 @@ $hash = ((Get-Content -LiteralPath (Join-Path $out 'SHA256SUMS.txt') -Raw) -spli
 python -B .\distribution\test_zip.py $zip 'D:\Build\复测 12' $hash --cache $cache
 ```
 
-测试会校验 ZIP、解压到新目录、复核文件白名单和动画索引，并在只提供系统目录的 PATH 下运行 `Amadeus.exe --verify-experience`。桌面检查使用屏外窗口和模拟输入。朗读测试只检查内存中的 PCM，听写测试用包内台词替代麦克风。最后在测试副本里暂时更改配对凭据，确认启动器拒绝组件错配并恢复文件。
+测试会校验 ZIP、解压到新目录、复核文件白名单和动画索引，并在只提供系统目录的 PATH 下运行 `Amadeus.exe --verify-experience`。桌面检查使用屏外窗口和模拟输入。朗读测试只检查内存中的 PCM，听写测试用包内台词替代麦克风。最后在测试副本里暂时改变 Amadeus.Actions.dll 的文件内容，确认启动器拒绝组件错配并恢复文件。
 
 ## 发行边界
 
@@ -43,3 +43,14 @@ python -B .\distribution\test_zip.py $zip 'D:\Build\复测 12' $hash --cache $ca
 - `PortableSpeech.cs` 在独立构建中接管本机朗读，直接读取角色录音，动态句子使用 Windows 系统女声。
 - `Recognize.cpp` 与 `local_input.py` 处理手动语音草稿。识别器由固定提交的 whisper.cpp 在本机构建，只接收受控管道中的五秒音频。原工程的录音确认、取消和草稿校验仍然有效。
 - 依赖及素材说明见 [ThirdParty.md](ThirdParty.md)。完整开发工程的双档播放器和本地合成流程可以继续独立编译。
+
+## 20261229.12 发布包验证
+
+| 项目 | 本次结果 |
+| --- | --- |
+| 包与源码 | 777 个文件，解压后 1,220,883,921 字节。原工程的 108 项 Python 测试、7 项布局测试、212 项模拟桌面检查均通过 |
+| 媒体 | 2,666 张 WebP 图集的尺寸与散列、8,540 帧的裁切范围及 474 条中日录音的台词与音频一致 |
+| 启动与操作 | 完整 ZIP 解压至新建的含空格和中文目录，清除系统 Python 路径，运行启动器并通过 239 项屏外检查。改动测试副本的组件后，启动器以错误码 5 拒绝错配 |
+| 声音 | 474 条录音通过实际程序的选择器读出。Windows 日语与普通话新句均生成 PCM。用包内录音完成两种语言的草稿转写检查 |
+
+这些结果来自一台已有 .NET Framework 和 WebView2 的 Windows 机器。测试未使用真实麦克风、扬声器、付费模型账户或个人文件，未在刚安装的 Windows 系统和所有多屏布局上复测。

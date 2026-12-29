@@ -43,8 +43,11 @@ def test(out):
                PYTHONPATH='Z:\\invalid',PYTHONHOME='Z:\\invalid',PYTHONNOUSERSITE='1')
     # Keep the application folder independent of the launch working directory.
     def run(*argv, timeout=300):
-        return subprocess.run(argv, env=env, cwd=out.parent, check=True,timeout=timeout,
-                              creationflags=subprocess.CREATE_NO_WINDOW)
+        child = subprocess.run(argv, env=env, cwd=out.parent, check=True,timeout=timeout,
+                               stdout=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
+        if child.stdout:
+            print(child.stdout.decode('utf-8', errors='replace').strip())
+        return child
     python=out/'.venv/Scripts/python.exe'
     run(python,'-B','-X','utf8','-c',
         'import sys,aiohttp,sqlite3,ssl;from integration import service,manual_speech;'
@@ -67,14 +70,16 @@ def test(out):
     run(tester)
     run(python,'-B','-X','utf8',ROOT/'distribution/test_input.py',out,timeout=210)
     # Negative controls apply ONLY to this scratch extraction and are reverted.
-    host=out/'desktop/bin/Amadeus.build'
+    # With a pinned release pair the source-tree .build receipt is not trusted.
+    # Change the assembly bytes, keeping the PE readable, to exercise that pin.
+    host=out/'desktop/bin/Amadeus.Actions.dll'
     prior=host.read_bytes()
     try:
-        host.write_bytes(prior[:-1]+b'?')
+        host.write_bytes(prior+b'QA')
         start=subprocess.run([out/'Amadeus.exe','--verify-experience'], env=env, cwd=out.parent,
                              timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
-        require(start.returncode==5, 'Expected the launcher to reject a mismatched host receipt')
-        print('PASS corrupt receipt rejected',start.returncode)
+        require(start.returncode==5, 'Expected the launcher to reject a mismatched assembly')
+        print('PASS mismatched assembly rejected',start.returncode)
     finally:
         host.write_bytes(prior)
 
