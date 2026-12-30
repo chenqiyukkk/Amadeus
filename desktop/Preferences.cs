@@ -339,6 +339,9 @@ namespace Amadeus
                 RunConfig(p,op,approval:approval,requestedSpeech:speechRequested);return;
             }
             if(Program.NativeTest)return;
+#if AMADEUS_PORTABLE
+            if(id=="voice-install"){InstallPortableVoice();return;}
+#endif
             if(id=="voice-asides"){
                 ChangeVoiceOptions(LocalJapaneseAudio.Volume,!ambientVoiceEnabled);
                 PresentConfig(p);return;

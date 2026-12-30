@@ -109,13 +109,11 @@ namespace Amadeus
         }
         void WarmLocalVoice()
         {
-#if !AMADEUS_PORTABLE
             // Start only after private service startup and desktop transitions
             // finish. Warm sends the local worker a readiness probe, never text.
             if(!RememberVoice || closed || manual || switching || !useGsv || useMiniVoice ||
                 !soundEnabled || !service || !LocalAlive || !LocalVoiceActive)return;
             gsv.Warm(true,voiceLocale=="zh-CN");
-#endif
         }
     }
 }

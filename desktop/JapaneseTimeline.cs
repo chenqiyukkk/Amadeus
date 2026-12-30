@@ -37,7 +37,7 @@ namespace Amadeus
         {
             if (!enabled) return "静音";
 #if AMADEUS_PORTABLE
-            return (role ? "红莉栖（A）" : "Windows 语音")+
+            return (role ? "红莉栖（A）" : "仅字幕")+
 #else
             return (role ? "红莉栖（A）" : "Windows 测试音")+
 #endif
@@ -115,10 +115,14 @@ namespace Amadeus
             var silent=new ToolStripMenuItem("静音",null,(s,e)=>choose("",false));
             var aJa=new ToolStripMenuItem("日语 · 红莉栖（A）",null,(s,e)=>choose("ja-JP",true));
             var aZh=new ToolStripMenuItem("普通话 · 红莉栖（A）",null,(s,e)=>choose("zh-CN",true));
+#if AMADEUS_PORTABLE
+            var install=new ToolStripMenuItem(PortableSpeech.InstallLabel,null,(s,e)=>InstallPortableVoice());
+#else
             var system=new ToolStripMenuItem("调试 · Windows 测试音");
             var ja=new ToolStripMenuItem("日语 · Windows 测试音",null,(s,e)=>choose("ja-JP",false));
             var zh=new ToolStripMenuItem("普通话 · Windows 测试音",null,(s,e)=>choose("zh-CN",false));
             system.DropDownItems.AddRange(new ToolStripItem[]{ja,zh});
+#endif
             var last=new ToolStripMenuItem{Enabled=false};
             var availability=new ToolStripMenuItem{Name="voice-cache",Enabled=false};
             var aside=new ToolStripMenuItem("闲时语音",null,(s,e)=>ChangeVoiceOptions(LocalJapaneseAudio.Volume,!ambientVoiceEnabled)) {
@@ -132,7 +136,12 @@ namespace Amadeus
                 });
             }
             root.DropDownItems.AddRange(new ToolStripItem[]{aJa,aZh,silent,new ToolStripSeparator(),
-                volume,aside,new ToolStripSeparator(),availability,last,system});
+                volume,aside,new ToolStripSeparator(),availability,last});
+#if AMADEUS_PORTABLE
+            root.DropDownItems.Add(install);
+#else
+            root.DropDownItems.Add(system);
+#endif
             // Refresh status only while the menu is open. Probe one actual
             // checksummed project greeting off the UI thread, never send text to a model.
             int revision=0;
@@ -166,9 +175,15 @@ namespace Amadeus
                 silent.Checked=!soundEnabled;
                 aJa.Checked=soundEnabled && useGsv && voiceLocale=="ja-JP";
                 aZh.Checked=soundEnabled && useGsv && !useMiniVoice && voiceLocale=="zh-CN";
+#if AMADEUS_PORTABLE
+                install.Visible=!PortableSpeech.Installed;
+                install.Text=PortableSpeech.InstallLabel;
+                install.Enabled=!PortableSpeech.Installing;
+#else
                 ja.Checked=soundEnabled && !useGsv && voiceLocale=="ja-JP";
                 zh.Checked=soundEnabled && !useGsv && voiceLocale=="zh-CN";
                 system.Checked=ja.Checked || zh.Checked;
+#endif
             };
             return root;
         }

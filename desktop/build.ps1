@@ -84,10 +84,7 @@ try {
     $sources += (Get-Item -LiteralPath '..\desktop-orbit\native\OrbitHost.cs').FullName
     $sources += (Get-Item -LiteralPath '..\desktop-orbit\native\OrbitPicker.cs').FullName
     if ($PortableStage) {
-        $sources = @($sources | Where-Object { [IO.Path]::GetFileName($_) -cne 'GsvPipe.cs' })
         $sources += (Get-Item -LiteralPath '..\distribution\PortableSpeech.cs').FullName
-        $common += @('/r:System.Runtime.dll','/r:System.Runtime.WindowsRuntime.dll',
-            "/r:$metadata\Windows.Foundation.winmd","/r:$metadata\Windows.Media.winmd","/r:$metadata\Windows.Storage.winmd")
     }
     & $compiler @common /target:winexe /win32manifest:app.manifest "/out:$stage\Amadeus.Desktop.exe" /r:Accessibility.dll /r:System.Windows.Forms.dll /r:System.Net.Http.dll "/r:LocalActions=$stage\Amadeus.Actions.dll" "/r:$stage\Microsoft.Web.WebView2.Core.dll" "/r:$stage\Microsoft.Web.WebView2.WinForms.dll" $sources
     if ($LASTEXITCODE -ne 0) { throw 'Desktop compilation failed.' }

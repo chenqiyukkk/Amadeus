@@ -105,9 +105,14 @@ namespace Amadeus
             p.Add("ja","日语",14,73,108,36,enabled&&role&&locale=="ja-JP");
             p.Add("zh","普通话",130,73,108,36,enabled&&role&&locale=="zh-CN");
             p.Add("silent","静音",246,73,108,36,!enabled);
+#if AMADEUS_PORTABLE
+            p.Note(119,"自由对话 · 本机合成");
+            p.Add("voice-install",PortableSpeech.InstallLabel,14,143,340,34);
+#else
             p.Note(119,"Windows 测试音");
             p.Add("testJa","日语",14,143,166,34,enabled&&!role&&locale=="ja-JP");
             p.Add("testZh","普通话",188,143,166,34,enabled&&!role&&locale=="zh-CN");
+#endif
             p.Note(190,last);
             return p;
         }

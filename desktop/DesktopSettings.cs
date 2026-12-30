@@ -18,7 +18,7 @@ namespace Amadeus
         // This panel can float over arbitrary applications. Its appearance
         // never depends on what happened to be behind a just-created control.
         static readonly Color sidebar=Color.FromArgb(24,36,63);
-        internal const string Release="20261229.12";
+        internal const string Release="20261230.1";
         internal static readonly string BuildLabel=RunningBuild();
         static string RunningBuild() {
             try {
@@ -770,6 +770,13 @@ namespace Amadeus
                         Add("size-72","标准  72%",522,258,99,38,ActorPercent==72);
                         Add("size-80","大  80%",627,258,99,38,ActorPercent==80);
                         Languages(331,36);
+#if AMADEUS_PORTABLE
+                        if(!PortableSpeech.Installed) {
+                            if(MiniSpeechAllowed)Add("mini-voice","MiniMax  ·  温柔学姐",244,372,223,35,Voice=="MiniMax");
+                            Add("voice-install",PortableSpeech.InstallLabel,MiniSpeechAllowed?473:244,372,
+                                MiniSpeechAllowed?255:484,35,false,!PortableSpeech.Installing);
+                        } else
+#endif
                         if(MiniSpeechAllowed)Add("mini-voice","MiniMax  ·  温柔学姐",244,372,484,35,Voice=="MiniMax");
                         foreach(int n in new[]{25,50,75,100})
                             Add("voice-volume-"+n,n+"%",294+(n/25-1)*70,414,65,36,VoiceVolume==n);
@@ -851,7 +858,8 @@ namespace Amadeus
                     Line(g,"回复语音",246,302,111,26,15,true);
                     Line(g,Voice=="Windows"?"Windows 测试音仅本次生效":"自动保存选项，下次启动时恢复",364,302,362,26,12,false,soft,TextFormatFlags.Right);
 #if AMADEUS_PORTABLE
-                    if(!MiniSpeechAllowed)Line(g,"内置中日录音。新句使用 Windows 语音，缺少相应语音时仅显示字幕。",246,374,480,27,13,false,soft);
+                    if(!MiniSpeechAllowed && PortableSpeech.Installed)
+                        Line(g,"红莉栖（A）自由朗读已安装。新句在本机合成，加载时仍可播放固定台词。",246,374,480,27,13,false,soft);
 #else
                     if(!MiniSpeechAllowed)Line(g,"日语和普通话在本机播放，模型加载期间可播放固定台词。",246,374,480,27,13,false,soft);
 #endif

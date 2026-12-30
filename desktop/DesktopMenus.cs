@@ -56,8 +56,12 @@ namespace Amadeus
                 page.Bind("ja",()=>SelectVoice("ja-JP",true),ready);
                 page.Bind("zh",()=>SelectVoice("zh-CN",true),ready);
                 page.Bind("silent",()=>SelectVoice("",false),ready);
+#if AMADEUS_PORTABLE
+                page.Bind("voice-install",InstallPortableVoice,ready && !PortableSpeech.Installed && !PortableSpeech.Installing);
+#else
                 page.Bind("testJa",()=>SelectVoice("ja-JP",false),ready);
                 page.Bind("testZh",()=>SelectVoice("zh-CN",false),ready);
+#endif
             } else if(key=="layout") {
                 page=DesktopMenuStyle.Composition(back,actorPercent,actorPosition);
                 foreach(int n in new[]{58,72,80}) {

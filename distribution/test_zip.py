@@ -34,11 +34,16 @@ def unpack(archive, destination, expected):
 
 def test(out):
     # No system Python, user-site packages, keys, port or model settings inherited.
-    env={k:os.environ[k] for k in ('SystemRoot','SystemDrive','WINDIR','TEMP','TMP','LOCALAPPDATA',
-                                  'USERPROFILE','APPDATA','PROGRAMFILES','PROGRAMFILES(X86)',
+    env={k:os.environ[k] for k in ('SystemRoot','SystemDrive','WINDIR','TEMP','TMP',
+                                  'PROGRAMFILES','PROGRAMFILES(X86)',
                                   'PROGRAMDATA','COMSPEC','PATHEXT','USERNAME','USERDOMAIN',
                                   'PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS') if k in os.environ}
     win=Path(env['SystemRoot'])
+    profile=out.parent/'test-profile'
+    for key, folder in [('USERPROFILE',profile),('LOCALAPPDATA',profile/'AppData/Local'),
+                        ('APPDATA',profile/'AppData/Roaming')]:
+        folder.mkdir(parents=True,exist_ok=True)
+        env[key]=str(folder)
     env.update(PATH=os.pathsep.join(map(str,[win/'System32',win,win/'System32/WindowsPowerShell/v1.0'])),
                PYTHONPATH='Z:\\invalid',PYTHONHOME='Z:\\invalid',PYTHONNOUSERSITE='1')
     # Keep the application folder independent of the launch working directory.
@@ -67,7 +72,7 @@ def test(out):
     run(win/'Microsoft.NET/Framework64/v4.0.30319/csc.exe','/nologo','/target:exe',
         '/platform:x64','/optimize+','/codepage:65001','/r:System.Web.Extensions.dll',
         '/out:'+str(tester),ROOT/'distribution/CheckSpeech.cs')
-    run(tester)
+    run(tester,'--without-voice')
     run(python,'-B','-X','utf8',ROOT/'distribution/test_input.py',out,timeout=210)
     # Negative controls apply ONLY to this scratch extraction and are reverted.
     # With a pinned release pair the source-tree .build receipt is not trusted.
@@ -89,7 +94,9 @@ def main():
     parser.add_argument('archive',type=Path)
     parser.add_argument('destination',type=Path)
     parser.add_argument('sha256')
-    parser.add_argument('--cache',type=Path,required=True)
+    source=parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--cache',type=Path,help='Original wheel and whisper.cpp cache for a full build')
+    source.add_argument('--reuse-12',action='store_true',help='Check the pinned .12 Python and ASR files offline')
     args=parser.parse_args()
     out=unpack(args.archive.absolute(),args.destination.absolute(),args.sha256)
     check(out,args.cache)

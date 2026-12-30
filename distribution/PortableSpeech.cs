@@ -1,139 +1,106 @@
 #if AMADEUS_PORTABLE
 using System;
+using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
-using Windows.Foundation;
-using Windows.Media.SpeechSynthesis;
-using Windows.Storage.Streams;
+using System.Windows.Forms;
 
 namespace Amadeus
 {
-    // Same queue contract as the local model edition. The portable build never
-    // starts a model worker, probes a user installation or submits text online.
-    internal sealed class GsvPipe : IDisposable
+    // Only the optional, separately installed CPU worker can synthesize new
+    // local lines. Never search PATH, a user profile or an existing Python.
+    internal static class PortableSpeech
     {
-        readonly object gate = new object();
-        int generation;
-        bool closed;
-        internal bool WaitingForModel { get { return false; } }
-        internal string ModelLabel { get { return "录音 + Windows"; } }
-
-        internal async Task<JapaneseSource> Next(string line,string locale,CancellationToken token,bool dynamicLine=false)
+        internal const string Size = "约 1.92 GiB";
+        internal const string Installer = "Install-Voice.cmd";
+        internal static readonly string Python=Path.Combine(Program.Root,@"voice\python\python.exe");
+        internal static readonly string Worker=Path.Combine(Program.Root,@"voice\worker.py");
+        internal static bool Installing;
+        internal static string InstallLabel {
+            get { return Installed ? "红莉栖（A）自由朗读已安装" : Installing ?
+                "正在安装自由朗读…" : "安装自由朗读 · "+Size; }
+        }
+        internal static string MissingNotice {
+            get { return Installing ? "语音包正在安装 · 新句暂时仅显示字幕" :
+                "新句朗读失败 · 请在「人物与语音」安装自由朗读，或运行 "+Installer; }
+        }
+        internal static bool LocalFile(string path)
         {
-            token.ThrowIfCancellationRequested();
-            int version;
-            lock (gate) {
-                if (closed) throw new ObjectDisposedException("GsvPipe");
-                version = generation;
-            }
-            JapaneseSource.Request(line, locale);
-            JapaneseSource audio;
-            if (dynamicLine)
-                audio = await JapaneseSource.Synthesize(line,locale,token).ConfigureAwait(false);
-            else {
-                audio = await Task.Run(()=>JapaneseSource.CachedReply(line,locale),token).ConfigureAwait(false);
-                if (audio==null) throw new InvalidDataException("Missing fixed recording");
-            }
-            token.ThrowIfCancellationRequested();
-            lock (gate) {
-                if (closed || version!=generation) throw new OperationCanceledException();
-                return audio;
+            try {
+                return File.Exists(path) && (File.GetAttributes(path)&FileAttributes.ReparsePoint)==0;
+            } catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Security.SecurityException){}
+            return false;
+        }
+        internal static bool Installed {
+            get {
+                try {
+                    return LocalFile(Worker) && LocalFile(Python) &&
+                        (File.GetAttributes(Path.GetDirectoryName(Worker))&FileAttributes.ReparsePoint)==0 &&
+                        (File.GetAttributes(Path.GetDirectoryName(Python))&FileAttributes.ReparsePoint)==0;
+                } catch(IOException){}catch(UnauthorizedAccessException){}catch(System.Security.SecurityException){}
+                return false;
             }
         }
-
-        internal void Reset() { lock (gate) ++generation; }
-        public void Dispose() { lock (gate) { closed=true; ++generation; } }
+        internal static void RequireInstalled()
+        {
+            if(!Installed)throw new FileNotFoundException(Installer);
+        }
     }
 
-    internal sealed partial class JapaneseSource
+    internal sealed partial class ControlWindow
     {
-        internal bool SystemVoice { get; private set; }
-
-        // Windows may add RIFF chunks after fmt. Select exactly one 16-bit mono
-        // PCM stream, never use the system default in the wrong language.
-        static JapaneseSource SystemAudio(byte[] wav)
+        // Only a deliberate settings/menu click reaches this handler. Neither
+        // opening the app nor receiving an answer initiates a download.
+        async void InstallPortableVoice()
         {
-            using (var reader=new BinaryReader(new MemoryStream(wav,false))) {
-                if (reader.ReadUInt32()!=0x46464952 || reader.ReadUInt32()!=wav.Length-8 ||
-                    reader.ReadUInt32()!=0x45564157) throw new InvalidDataException();
-                int rate=0;
-                byte[] samples=null;
-                var stream=reader.BaseStream;
-                while (stream.Position<stream.Length) {
-                    uint chunk=reader.ReadUInt32();
-                    int size=reader.ReadInt32();
-                    long end=stream.Position+size+(size&1);
-                    if (size<0 || end>stream.Length) throw new InvalidDataException();
-                    if (chunk==0x20746d66) {
-                        if (rate!=0 || size<16 || reader.ReadUInt16()!=1 || reader.ReadUInt16()!=1)
-                            throw new InvalidDataException();
-                        rate=reader.ReadInt32();
-                        if (rate<16000 || rate>48000 || reader.ReadInt32()!=2*rate ||
-                            reader.ReadUInt16()!=2 || reader.ReadUInt16()!=16) throw new InvalidDataException();
-                    } else if (chunk==0x61746164) {
-                        if (samples!=null || size==0 || (size&1)!=0 || size>rate*2*15)
-                            throw new InvalidDataException();
-                        samples=reader.ReadBytes(size);
-                    }
-                    stream.Position=end;
+            if(closed || Program.Verify || Program.NativeTest || PortableSpeech.Installing)return;
+            if(PortableSpeech.Installed){RefreshPortableVoice();return;}
+            var panel=preferences;
+            IWin32Window owner=panel!=null && !panel.IsDisposed && panel.Visible ? (IWin32Window)panel : this;
+            if(MessageBox.Show(owner,"下载并安装红莉栖（A）自由朗读语音包吗？\r\n\r\n下载量"+
+                PortableSpeech.Size+"。程序将运行安装目录中的 "+PortableSpeech.Installer+
+                "。安装完成后，新回复可在本机朗读，无需重启。保留当前语言和静音设置。",
+                "安装自由朗读",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2)!=DialogResult.Yes || closed ||
+                PortableSpeech.Installing || PortableSpeech.Installed)return;
+            PortableSpeech.Installing=true;
+            RefreshPortableVoice();
+            try {
+                if(Program.Root.StartsWith(@"\\",StringComparison.Ordinal) ||
+                    !PortableSpeech.LocalFile(Path.Combine(Program.Root,PortableSpeech.Installer)) ||
+                    !PortableSpeech.LocalFile(Path.Combine(Program.Root,"Install-Voice.ps1")))
+                    throw new FileNotFoundException();
+                // No user-supplied strings enter cmd. Use an explicit local
+                // path and the installed application folder as the working dir.
+                var info=new ProcessStartInfo {
+                    FileName=Path.Combine(Environment.SystemDirectory,"cmd.exe"),
+                    Arguments=@"/d /c .\"+PortableSpeech.Installer,
+                    WorkingDirectory=Program.Root,UseShellExecute=false
+                };
+                using(var installer=Process.Start(info)) {
+                    if(installer==null)throw new InvalidOperationException();
+                    await Task.Run(()=>installer.WaitForExit());
                 }
-                if (samples==null || !Array.Exists(samples,value=>value!=0)) throw new InvalidDataException();
-                return new JapaneseSource(samples,rate) { SystemVoice=true };
+            } catch(IOException){}catch(UnauthorizedAccessException){}catch(InvalidOperationException){}
+              catch(System.ComponentModel.Win32Exception){}catch(System.Security.SecurityException){}
+            finally { PortableSpeech.Installing=false; }
+            if(closed || IsDisposed)return;
+            RefreshPortableVoice();
+            if(PortableSpeech.Installed) {
+                if(soundEnabled && useGsv && !useMiniVoice) {
+                    lastVoiceStatus="自由朗读已安装 · 从下一条回复生效";
+                    WarmLocalVoice();
+                }
+            } else {
+                MessageBox.Show(this,"语音包尚未安装。可稍后在程序目录运行 "+PortableSpeech.Installer+
+                    "。固定台词和字幕仍可使用。","自由朗读",MessageBoxButtons.OK,MessageBoxIcon.Information);
             }
         }
 
-        // Framework csc resolves the WinMD generic IAsyncOperation<T> and the
-        // facade used by AsTask differently. Observe the WinRT operation directly.
-        static async Task<T> Complete<T>(IAsyncOperation<T> operation,CancellationToken token)
+        void RefreshPortableVoice()
         {
-            var ready=new TaskCompletionSource<AsyncStatus>(TaskCreationOptions.RunContinuationsAsynchronously);
-            operation.Completed=(sender,status)=>ready.TrySetResult(status);
-            using (token.Register(()=>{
-                ready.TrySetCanceled();
-                try { operation.Cancel(); } catch (Exception) { }
-            })) {
-                var status=await ready.Task.ConfigureAwait(false);
-                token.ThrowIfCancellationRequested();
-                if (status!=AsyncStatus.Completed) throw new InvalidOperationException("Windows speech failed");
-                return operation.GetResults();
-            }
-        }
-
-        static async Task<JapaneseSource> WindowsVoice(string line,string locale,CancellationToken token)
-        {
-            using (var deadline=CancellationTokenSource.CreateLinkedTokenSource(token)) {
-                deadline.CancelAfter(10000);
-                try {
-                    return await Task.Run(async ()=>{
-                        var cancel=deadline.Token;
-                        cancel.ThrowIfCancellationRequested();
-                        var voice=SpeechSynthesizer.AllVoices.FirstOrDefault(v=>
-                            v.Language==locale && v.Gender==VoiceGender.Female);
-                        if (voice==null) throw new InvalidOperationException("No matching Windows voice");
-                        using (var synth=new SpeechSynthesizer()) {
-                            synth.Voice=voice;
-                            if (synth.Voice.Id!=voice.Id) throw new InvalidOperationException();
-                            using (var stream=await Complete<SpeechSynthesisStream>(synth.SynthesizeTextToStreamAsync(line),cancel).ConfigureAwait(false))
-                            using (var input=stream.GetInputStreamAt(0))
-                            using (var reader=new DataReader(input)) {
-                                if (stream.Size<46 || stream.Size>3*1024*1024) throw new InvalidDataException();
-                                uint size=(uint)stream.Size;
-                                if (await Complete<uint>(reader.LoadAsync(size),cancel).ConfigureAwait(false)!=size)
-                                    throw new EndOfStreamException();
-                                var wav=new byte[size];
-                                reader.ReadBytes(wav);
-                                cancel.ThrowIfCancellationRequested();
-                                return SystemAudio(wav);
-                            }
-                        }
-                    },deadline.Token).ConfigureAwait(false);
-                } catch (OperationCanceledException) {
-                    token.ThrowIfCancellationRequested();
-                    throw new TimeoutException("Local voice timed out.");
-                }
-            }
+            if(preferences!=null && !preferences.IsDisposed && !preferences.Welcome &&
+                preferences.Page==1 && !preferences.Saving)preferences.Build();
         }
     }
 }

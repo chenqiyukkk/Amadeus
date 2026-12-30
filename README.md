@@ -1,8 +1,8 @@
 # Amadeus
 
-Windows 互动桌面助手 · 牧濑红莉栖 · **20261229.12**
+Windows 互动桌面助手 · 牧濑红莉栖 · **20261230.1**
 
-[下载 Windows x64 完整便携包](https://github.com/chenqiyukkk/Amadeus/releases/latest/download/Amadeus-20261229.12-Windows-x64.zip)　·　[发行说明与 SHA-256](https://github.com/chenqiyukkk/Amadeus/releases/latest)　·　[使用指南](distribution/Quickstart.md)
+[下载 Windows x64 最小便携包](https://github.com/chenqiyukkk/Amadeus/releases/latest/download/Amadeus-20261230.1-Windows-x64.zip)　·　[发行说明与 SHA-256](https://github.com/chenqiyukkk/Amadeus/releases/latest)　·　[使用指南](distribution/Quickstart.md)
 
 ## 第一次使用
 
@@ -16,12 +16,20 @@ Windows 互动桌面助手 · 牧濑红莉栖 · **20261229.12**
 | 功能 | 便携版 |
 | --- | --- |
 | 人物 | 两套服装，49 个原地动作，含转身、步行、闲时及拖放在内共 138 个片段。保留 768 PPU 档全部 8,540 帧和二维备用立绘 |
-| 朗读 | 内置 237 组中日双语台词，共 474 段角色录音。默认日语，可切换普通话或静音。动态新句使用已安装的 Windows 对应语言女声，缺少时仅显示字幕 |
+| 朗读 | 内置 237 组中日双语台词，共 474 段角色录音。默认日语，可切换普通话或静音。安装自由朗读组件后，新句也由红莉栖（A）在本机合成。未安装时新句仅显示字幕 |
 | 语音输入 | 手动点击录入 5 秒，本机识别为中日文草稿。人名和专有名词可能识别不准，发送前请核对 |
 | 对话 | 默认离线，支持固定回复与动作指令。自由问答可在「Amadeus 设置 → AI 模型」接入自己的本地服务或云端模型 |
 | 隐私 | 不随包提供账号、密钥、个人偏好、记忆或聊天记录。云模型需另行启用，可能传输对话并产生费用 |
 
 请分享发布页或原始压缩包。使用后的目录可能含个人数据，同一 Windows 账户下的多份程序还可能共用模型配置和聊天历史。
+
+## 让自由对话也使用红莉栖（A）
+
+1. 解压 **Windows-x64** 主包。打开「设置 → 人物与语音」，选择日语或普通话，点「安装自由朗读」。也可以直接双击程序旁的 **Install-Voice.cmd**。安装器会从本版 GitHub Release 下载三个组件包并校验 SHA-256。建议使用短路径，并在主包解压后再预留 8 GiB 磁盘空间。
+2. 在「AI 模型」启用自己的对话模型。安装完成后无需重启，可以试问「请用一句话解释傍晚的天空为什么是红色的」。第一次生成新句需要加载模型。只想看回答时可以选择「先看文字」。
+3. 下载不方便时，从同一版 Release 取 **-CPU.zip**、**-Encoders.zip** 和 **-Synthesis.zip**，原样放到 Install-Voice.cmd 旁再双击脚本。请勿单独运行组件或混用不同版本。
+
+固定录音无需安装组件。自由朗读使用 GPT-SoVITS V5 Turbo 和本版已有的 A 声线合成台词作为参考。由 CPU 在本地生成，无需安装 Python 或 NVIDIA 驱动。新句是合成语音，音色和语调可能与固定录音略有差别。未安装、静音或合成失败时保留字幕，不自动改用 Windows 系统音。对话模型的联网授权和费用与本机朗读独立。
 
 ## 在 Windows 上验证
 
@@ -57,6 +65,6 @@ pwsh -NoProfile -File .\tools\Verify-Source.ps1 -Compile
 ## 运行版与开发工程
 
 - [便携版构建与验收](distribution/README.md) 说明如何从匹配的素材构建，以及如何在新目录检查 ZIP。发布用的授权素材只随 Release 提供，Git 历史仅保留程序源码、索引和校验值。
-- [完整工程说明](LOCAL_GUIDE.md) 和 [动作制作记录](avatar/offline-stage/production/atelier12/README-12.md) 面向开发者，部分演示和本地链接需要原工程。公开包省去了另一档重复动画、制作工程、影视参考、训练集和角色合成模型。
+- [完整工程说明](LOCAL_GUIDE.md) 和 [动作制作记录](avatar/offline-stage/production/atelier12/README-12.md) 面向开发者，部分演示和本地链接需要原工程。主包省去了另一档重复动画、制作工程、影视参考和训练集。通用语音模型和 CPU 引擎放在独立的 Release 附件中。
 - [本机音色开发说明](conversation/GSV_DESKTOP.md) 记录完整工程的语音开发环境。便携版固定角色台词可独立播放，听写使用小型 CPU 识别模型。
 - [第三方组件与素材说明](distribution/ThirdParty.md) 列出了运行依赖和许可位置。项目为非官方应用，角色及录音随获授权的发行包提供，请尊重各自权利人的使用范围。

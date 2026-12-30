@@ -11,7 +11,12 @@ namespace Amadeus
     // queued calls too, so a previous turn can never start a new worker later.
     internal sealed class GsvPipe : IDisposable
     {
+#if AMADEUS_PORTABLE
+        // CPU inference may need longer per segment. Skip and mute stay active.
+        const int StartupMs = 240000, ResponseMs = 120000;
+#else
         const int StartupMs = 240000, ResponseMs = 45000;
+#endif
         readonly int idleMs, standbyMs;
         internal GsvPipe(int idleMs=300000,int standbyMs=2700000)
         {
@@ -32,6 +37,9 @@ namespace Amadeus
         // worker, wait for speech or block the tray UI just to display a label.
         internal string ModelLabel {
             get {
+#if AMADEUS_PORTABLE
+                if(!PortableSpeech.Installed)return PortableSpeech.Installing?"安装中":"仅固定台词";
+#endif
                 if(modelLabel==Loading)TryProbe();
                 return modelLabel;
             }
@@ -60,6 +68,9 @@ namespace Amadeus
         internal void Warm(bool preloadModel,bool chinese=false)
         {
             int version;
+#if AMADEUS_PORTABLE
+            if(!PortableSpeech.Installed)return;
+#endif
             Task turn;
             lock (gate)
             {
@@ -114,7 +125,14 @@ namespace Amadeus
                     if(disposed || generation!=version)throw new OperationCanceledException();
                     if(fixedAudio!=null)return fixedAudio;
                 }
+#if AMADEUS_PORTABLE
+                // A missing/corrupt recording must not launch the optional worker.
+                throw new InvalidDataException("Missing fixed recording.");
+#endif
             }
+#if AMADEUS_PORTABLE
+            PortableSpeech.RequireInstalled();
+#endif
             await serial.WaitAsync(token).ConfigureAwait(false);
             try
             {
@@ -161,6 +179,11 @@ namespace Amadeus
                     // Closing the job kills all writers, unblocking synchronous
                     // pipe reads. Only this background owner disposes the streams.
                     using (deadline.Token.Register(worker.Job.Dispose))
+#if AMADEUS_PORTABLE
+                    // A CPU child can block on its first status word, before
+                    // the polling loop can observe a skipped or replaced turn.
+                    using (token.Register(deadline.Cancel))
+#endif
                     {
                         deadline.Token.ThrowIfCancellationRequested();
                         worker.Start(preloadModel);
@@ -181,9 +204,11 @@ namespace Amadeus
                         if(request!=null && !token.IsCancellationRequested)
                         {
                             if(worker.Ready)deadline.CancelAfter(ResponseMs);
-                            // Cancelling a wait keeps the loading worker. Once
-                            // synthesis begins, cancellation must also stop I/O.
-                            using(token.Register(deadline.Cancel)) {
+#if !AMADEUS_PORTABLE
+                            // GPU mode keeps a cancelled preload for the next turn.
+                            using(token.Register(deadline.Cancel))
+#endif
+                            {
                                 deadline.Token.ThrowIfCancellationRequested();
                                 result=worker.Exchange(request);
                             }
@@ -254,9 +279,13 @@ namespace Amadeus
                 if(!serial.Wait(0)){timer.Change(1000,Timeout.Infinite);return;}
                 version=generation;
                 worker=TakeIdle();
+#if !AMADEUS_PORTABLE
+                // CPU inference already uses host RAM. Release the entire
+                // portable worker on idle instead of parking weights in RAM.
                 if(!worker.Parked && worker.ModelRequested) {
                     running=deadline=new CancellationTokenSource(10000);
                 }
+#endif
             }
             try {
                 if(deadline!=null) {

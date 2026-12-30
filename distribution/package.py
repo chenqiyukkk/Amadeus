@@ -15,8 +15,26 @@ from content import ASSETS, Folder, QA, ROOT
 import recognition
 import runtime
 
-FILENAME = 'Amadeus-20261229.12-Windows-x64.zip'
+RELEASE = '20261230.1'
+FILENAME = f'Amadeus-{RELEASE}-Windows-x64.zip'
 DOCS = {'README.txt': 'Quickstart.md', 'THIRD-PARTY.txt': 'ThirdParty.md'}
+# Derived from the SHA-256 pinned .12 distribution. The Python digest binds
+# the complete, sorted set of 233 relative paths and their individual hashes.
+PYTHON_12 = '0d01fb907346d7ac426f6de8bf02bededb82c1d52e918a38578db15318ca649a'
+ASR_12 = {
+    'Recognize.exe': '61908799674B5D2603F974D6B56D6FD0F3ACC07AB3954761825E54E8954A4A96',
+    'whisper.cpp-MIT.txt': '94F29BBED6A22C35B992C5C6EBF0E7C92F13B836B90F36F461C9CF2F0F1D010D',
+}
+
+
+def check_reused_runtime(names, read):
+    embedded = sorted(n for n in names if n.startswith('.venv/'))
+    require(len(embedded)==233, 'Incomplete .12 embedded Python inventory')
+    hashes = ''.join(f'{hashlib.sha256(read(n)).hexdigest()}  {n}\n' for n in embedded)
+    require(hashlib.sha256(hashes.encode('ascii')).hexdigest()==PYTHON_12, 'Embedded Python drift')
+    for name, digest in ASR_12.items():
+        require(sha(read(recognition.LIBRARY+'/'+name))==digest, 'Pinned ASR drift '+name)
+    return set(embedded)
 
 
 def own_text(name):
@@ -79,11 +97,13 @@ def check_runtime(out, cache):
 
 
 def check(out, cache):
+    actual = files(out)
+    python_files = (check_runtime(out,cache) if cache is not None else
+                    check_reused_runtime(actual, lambda name: (out/name).read_bytes()))
     expected = (content.sources() | set(ASSETS) | set(DOCS) | {'Amadeus.exe'} |
                 {ENSEMBLE+'/'+f for f in ('player.js','manifest.json','frames.pak')} |
                 {'desktop/bin/'+f for f in host.BIN} |
-                {recognition.LIBRARY+'/'+f for f in recognition.FILES} | check_runtime(out,cache))
-    actual = files(out)
+                {recognition.LIBRARY+'/'+f for f in recognition.FILES} | python_files)
     require(expected==actual, f'Unexpected or missing release paths: {sorted(expected ^ actual)[:4]}')
     for name in content.sources():
         require((out/name).read_bytes()==content.source_bytes(name,out), 'Program drift '+name)
@@ -101,9 +121,10 @@ def check(out, cache):
     asr=out/recognition.LIBRARY
     require(sha((asr/'whisper.bin').read_bytes())==recognition.PINS[recognition.MODEL][1], 'ASR model')
     require(sha((asr/'Whisper-MIT.txt').read_bytes())==recognition.PINS['Whisper-MIT.txt'][1], 'Whisper notice')
-    with zipfile.ZipFile(cache/'whisper.cpp.zip') as z:
-        require((asr/'whisper.cpp-MIT.txt').read_bytes()==z.read('whisper.cpp-'+recognition.REV+'/LICENSE'),
-                'whisper.cpp notice')
+    if cache is not None:
+        with zipfile.ZipFile(cache/'whisper.cpp.zip') as z:
+            require((asr/'whisper.cpp-MIT.txt').read_bytes()==z.read('whisper.cpp-'+recognition.REV+'/LICENSE'),
+                    'whisper.cpp notice')
     sub=out/ENSEMBLE
     meta=json.loads((sub/'manifest.json').read_bytes())
     player=(sub/'player.js').read_bytes()
@@ -117,6 +138,7 @@ def check(out, cache):
     launcher=(out/'Amadeus.exe').read_bytes()
     desktop=out/'desktop/bin'
     application=(desktop/'Amadeus.Desktop.exe').read_bytes()
+    require(RELEASE.encode('utf-16le') in application, 'Desktop release does not match '+RELEASE)
     pair=(sha(application)+'\n'+sha((desktop/'Amadeus.Actions.dll').read_bytes()))
     require((desktop/'Amadeus.build').read_bytes()==pair.encode() and
             (pair.replace('\n','\r\n')+'\r\n').encode() in launcher,'Launcher / host hashes')

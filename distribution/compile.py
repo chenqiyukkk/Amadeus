@@ -5,31 +5,42 @@ import shutil
 import subprocess
 import sys
 
-from compact import require
+from compact import require, sha
 
 BIN = ('Amadeus.build', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',
        'WebView2Loader.dll', 'WebView2-LICENSE.txt', 'WebView2-NOTICE.txt',
        'Amadeus.Actions.dll', 'Amadeus.Desktop.exe')
+SDK = Path('desktop/.cache/WebView2.1.0.3537.50.nupkg')
+SDK_SHA = '5EA526BBD728ADDA0DA4D31219267E96460494A427E4894C4E09D9F320F4B9AA'
 
 
-def build(root, target, output):
-    require((target/'desktop/EnsembleCatalog.cs').is_file(), 'Generate the portable actor pins first')
+def inputs(root):
+    """The same explicit source set feeds compilation and the offline build receipt."""
     files = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode('utf8').split('\0')
     require('desktop/Program.cs' in files and 'integration/ProductEntry.cs' in files, 'Use a source checkout')
-    for name in sorted(set(files) | {'distribution/PortableSpeech.cs'}):
-        if not name.startswith(('desktop/', 'system-actions/', 'desktop-orbit/', 'launcher-v1/',
-                                'integration/', 'distribution/')):
+    for name in sorted(files):
+        if name != 'distribution/PortableSpeech.cs' and not name.startswith(
+                ('desktop/', 'system-actions/', 'desktop-orbit/', 'launcher-v1/', 'integration/')):
             continue
-        if not name or name=='desktop/EnsembleCatalog.cs' or not name.endswith(('.cs','.ps1','.manifest','.py','.js','.in','.css','.json','.html')):
+        if not name.endswith(('.cs','.ps1','.manifest','.py','.js','.in','.css','.json','.html')):
+            continue
+        require(not (root/name).is_symlink(), name)
+        yield name
+
+
+def build(root, target, output, *, sdk=None):
+    require((target/'desktop/EnsembleCatalog.cs').is_file(), 'Generate the portable actor pins first')
+    for name in inputs(root):
+        if name=='desktop/EnsembleCatalog.cs':
             continue
         dst = target/name
         dst.parent.mkdir(parents=True, exist_ok=True)
-        require(not (root/name).is_symlink(), name)
         shutil.copyfile(root/name, dst)
-    sdk = Path('desktop/.cache/WebView2.1.0.3537.50.nupkg')
-    if (root/sdk).is_file():
-        (target/sdk).parent.mkdir(exist_ok=True)
-        shutil.copyfile(root/sdk, target/sdk)
+    if sdk is not None or (root/SDK).is_file():
+        package = (sdk if sdk is not None else root/SDK).read_bytes()
+        require(sha(package)==SDK_SHA, 'WebView2 SDK mismatch')
+        (target/SDK).parent.mkdir(exist_ok=True)
+        (target/SDK).write_bytes(package)
     def call(script, *args):
         subprocess.run(['pwsh','-NoProfile','-NonInteractive','-File',str(target/script),*args],
                        cwd=target, env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'), check=True)

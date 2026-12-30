@@ -99,7 +99,13 @@ namespace Amadeus
             token.ThrowIfCancellationRequested();
 #if AMADEUS_PORTABLE
             Request(line, locale);
-            return await WindowsVoice(line, locale, token).ConfigureAwait(false);
+            // The diagnostic clock can use validated recordings without a model.
+            // All real role speech goes through the cancellable GsvPipe queue.
+            if (!Program.Verify) throw new InvalidOperationException("Role voice required.");
+            var clip = await Task.Run(()=>CachedReply(line,locale),token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (clip==null) throw new InvalidDataException("Missing verification clip.");
+            return clip;
 #else
             byte[] request = Request(line, locale);
             using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(token))
@@ -730,6 +736,10 @@ namespace Amadeus
             var env = new StringBuilder();
             foreach (string key in new[] { "LOCALAPPDATA", "SYSTEMDRIVE", "SYSTEMROOT", "TEMP", "TMP", "USERPROFILE", "WINDIR" })
             {
+#if AMADEUS_PORTABLE
+                // Torch consults getpass.getuser() when selecting cache paths.
+                if(key=="USERPROFILE")env.Append("USERNAME=Amadeus").Append('\0');
+#endif
                 string value = Environment.GetEnvironmentVariable(key);
                 if (!String.IsNullOrEmpty(value)) env.Append(key).Append('=').Append(value).Append('\0');
             }
@@ -746,6 +756,11 @@ namespace Amadeus
         internal static SafeFileHandle LaunchGsv(SafeFileHandle job, AnonymousPipeServerStream send,
                                                  AnonymousPipeServerStream receive, bool warm)
         {
+#if AMADEUS_PORTABLE
+            PortableSpeech.RequireInstalled();
+            return Launch(PortableSpeech.Python, job, send, receive,
+                "-I -B -X utf8 -u \"" + PortableSpeech.Worker + "\"" + (warm ? " --warm" : ""));
+#else
             string home = Environment.GetEnvironmentVariable("USERPROFILE") ?? "";
             if (!Regex.IsMatch(home, @"^[a-zA-Z]:\\") || home.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
                 throw new InvalidOperationException("Local voice unavailable.");
@@ -754,6 +769,7 @@ namespace Amadeus
                 throw new InvalidOperationException("Local voice unavailable.");
             return Launch(python, job, send, receive,
                 @"-I -B -u -X utf8 conversation\gsv_worker.py" + (warm ? " --warm" : ""));
+#endif
         }
 
         // Assign the job atomically at creation (including any venv launcher).

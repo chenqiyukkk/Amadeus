@@ -18,3 +18,15 @@
 ## 系统组件
 
 Windows、.NET Framework、系统语音和 Microsoft Edge WebView2 Runtime 由使用者的系统提供。程序不包含 Windows 语音包。可选云服务由各自的服务提供商运营。
+
+## 自由朗读组件
+
+语音组件按需安装在 voice 目录。安装时读取主包内已经随附的 A 声线合成台词作为推理参考。三个组件包均不包含影视参考、用户录音、训练集、个人账号、会话或自定义训练权重。
+
+- CPU 运行时含 Python 3.10.11、PyTorch 2.6.0 CPU、Torchaudio 2.6.0 CPU 和离线中日语处理依赖。各组件原有声明见 voice/python/LICENSE.txt、voice/python/Lib/site-packages 内的许可及各 .dist-info 目录。
+- GPT-SoVITS 基于 RVC-Boss 的 MIT 版本，保留 voice/gsv/LICENSE。发行适配使用单语文本处理、离线拼音和日语词典，移除推理路径对训练框架的强依赖。适配代码见 distribution/voice。
+  https://github.com/RVC-Boss/GPT-SoVITS/tree/6d51ffceafbf240145619af4c92408a6e54b7924
+- 预训练参数来自 lj1995/GPT-SoVITS。模型来源、校验值和附属编码器的声明见 voice/licenses/models。
+  https://huggingface.co/lj1995/GPT-SoVITS/tree/8f8857563c040d542de108a2c18b0425abd6c9c5
+  https://huggingface.co/TencentGameMate/chinese-hubert-base
+  https://huggingface.co/hfl/chinese-roberta-wwm-ext-large

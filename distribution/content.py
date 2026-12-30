@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 QA = runpy.run_path(str(ROOT/'avatar/offline-stage/production/atelier12/qa/verify_release.py'))
 Folder = QA['Folder']
 ASSETS = json.loads((ROOT/'distribution/assets.json').read_bytes())
+INSTALLERS = {'Install-Voice.cmd', 'Install-Voice.ps1'}
 MISC = {
     'integration/verify-private-child.py', 'integration/manual_speech.py', 'conversation/speech_input.py',
     'conversation/companion_lines.tsv', 'memory/__init__.py', 'desktop/pickup.js', 'desktop/wallpaper/hover.js',
@@ -25,7 +26,11 @@ def sources():
     groups = [QA['found'](group + r'\s*=\s*{(.*?)};', checks) for group in ('Resources','Service')]
     names = {s.replace('\\','/') for group in groups for s in re.findall(r'@"([^"]+)"',group)}
     require(len(names)==32, 'Re-review launcher dependencies')
-    return (names | MISC) - ASSETS.keys()
+    return (names | MISC | INSTALLERS) - ASSETS.keys()
+
+
+def source_path(name):
+    return ROOT/'distribution'/name if name in INSTALLERS else ROOT/name
 
 
 def source_bytes(name, output):
@@ -35,12 +40,12 @@ def source_bytes(name, output):
         body=(ROOT/'distribution/local_input.py').read_bytes()
         require(body.count(b'@ENGINE@')==body.count(b'@MODEL@')==1,'Dictation pin layout')
         return body.replace(b'@ENGINE@',engine.encode()).replace(b'@MODEL@',model.encode())
-    return (ROOT/name).read_bytes()
+    return source_path(name).read_bytes()
 
 
 def stage(media, output):
     for name in sorted(sources()):
-        src = ROOT/name
+        src = source_path(name)
         require(src.is_file() and not src.is_symlink(), name)
         save(output, name, source_bytes(name,output))
     expected = set(QA['FALLBACK']) | {
